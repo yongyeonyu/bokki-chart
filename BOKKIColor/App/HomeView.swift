@@ -5,6 +5,7 @@ struct HomeView: View {
     @State private var presented: ChartItem?
     @State private var showCheck = false
     @State private var calibrating = false
+    @State private var showingReference = false
     @State private var showSettings = false
     @State private var importing = false
     @State private var importError: String?
@@ -64,6 +65,12 @@ struct HomeView: View {
                             }
                         } icon: { Image(systemName: "camera.aperture") }
                     }
+                    Button { showingReference = true } label: {
+                        Label {
+                            Text(tr("BOKKI Filter용 차트")).font(.headline)
+                        } icon: { Image(systemName: "square.grid.3x2") }
+                    }
+                    .accessibilityIdentifier("chartForBokkiFilterButton")
                 }
                 ForEach(categories) { cat in
                     Section {
@@ -109,6 +116,7 @@ struct HomeView: View {
         #endif
         .sheet(isPresented: $showCheck) { DisplayCheckView() }
         .fullScreenCover(isPresented: $calibrating) { CalibrationScreen().environment(store) }
+        .fullScreenCover(isPresented: $showingReference) { ReferenceChartScreen() }
         .sheet(isPresented: $showSettings) { SettingsView() }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.commaSeparatedText, .plainText, .text, .data]) { result in
             do {

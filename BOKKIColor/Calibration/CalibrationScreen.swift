@@ -16,7 +16,7 @@ struct CalibrationScreen: View {
             ZStack {
                 Color.black
                 if let frame = link.frame {
-                    target(frame, size: geo.size)
+                    Self.target(frame, size: geo.size)
                     if let notice = lostNotice {
                         lostPanel(notice)
                     }
@@ -180,7 +180,7 @@ struct CalibrationScreen: View {
     }
 
     @ViewBuilder
-    private func target(_ frame: CalibrationFrame, size: CGSize) -> some View {
+    static func target(_ frame: CalibrationFrame, size: CGSize) -> some View {
         if let flat = frame.flat {
             // Only the colour, edge to edge: no progress text on flats (the CAM finds the screen from them).
             Color(.displayP3, red: flat.x, green: flat.y, blue: flat.z)

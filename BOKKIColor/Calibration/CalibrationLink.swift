@@ -171,6 +171,21 @@ struct CalibrationFrame {
     var step: CalibrationStep?
 }
 
+extension CalibrationFrame {
+    /// A landscape card on a portrait screen (or the reverse) is turned 90° so the grid fills the screen the long way.
+    static func oriented(_ base: PatchChart, landscape: Bool) -> PatchChart {
+        base.isLandscape != landscape ? base.rotatedClockwise : base
+    }
+
+    /// The frame the link would show for `.chart(id: defaultChartID)` on a screen of that orientation, built without a camera:
+    /// what a photo of the screen is read against in BOKKI Filter's reference shot.
+    static func reference(landscape: Bool) -> CalibrationFrame? {
+        let id = CalibrationProtocol.defaultChartID
+        guard let base = ChartCatalog.references[id], base.patches.count == base.rows * base.columns, base.layoutRects == nil else { return nil }
+        return CalibrationFrame(target: .chart(id: id), chart: oriented(base, landscape: landscape), step: nil)
+    }
+}
+
 /// The Chart end of the link: advertises `bokki-calib`, accepts one BOKKI CAM at a time and answers
 /// its requests by putting targets on screen.
 @MainActor
@@ -392,7 +407,7 @@ final class CalibrationLink: NSObject {
                 return
             }
             // Fill the screen the long way: a landscape card on a portrait screen is turned 90°.
-            let chart = base.isLandscape != landscape ? base.rotatedClockwise : base
+            let chart = CalibrationFrame.oriented(base, landscape: landscape)
             frame = CalibrationFrame(target: target, chart: chart, step: step)
             let patches = patchList(chart)
             let layout = CalibrationLayout(rows: chart.rows, columns: chart.columns,

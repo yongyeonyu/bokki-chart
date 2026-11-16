@@ -581,6 +581,16 @@
         }
       }
     },
+    "BOKKI Filter용 차트": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chart for BOKKI Filter"
+          }
+        }
+      }
+    },
     "BOKKI CAM 화면에 네 모서리의 흰 사각형이 모두 들어오게 맞추세요. 화면을 정면에서, 프레임을 거의 채우게 찍어야 합니다.": {
       "localizations": {
         "en": {
