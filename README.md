@@ -65,7 +65,7 @@ CALIB1102 (`docs/calibration/CALIB1102-chart-catalog.md`, also in the BOKKI CAM 
 - `catalog` / `describe`: the CAM lists every grid chart (id, title, category, size) and reads a chart's colors without showing it.
 - `show` with target `patches`: a grid of colors the CAM defines (Display P3 or Lab D50, at most 1024) drawn with the same fiducials, margin and gap as every chart.
 - `clipped` on patches that are outside Display P3.
-- Result screen: shows the per-LUT verify error when the CAM sends `result.verifyLUTs` (`CalibrationResult.LUTVerify`). That field is defined on the BOKKI CAM branch `claude/serene-jones-d0a0e2`, not merged to its `main` yet.
+- Result screen: shows the per-LUT verify error when the CAM sends `result.verifyLUTs` (`CalibrationResult.LUTVerify`). BOKKI CAM `main` sends it (CALIBVERIFY1102): each verify target is shown once and shot once per chosen LUT, with one `captured` per shot for the same `seq`.
 
 Known gaps: the pairing token is advertised in discovery info and checked on the invitation only when the CAM sends one in the invitation context; a rejoin is recognised by an equal display name. Both need a BOKKI CAM change to tighten.
 

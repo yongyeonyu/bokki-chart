@@ -207,10 +207,11 @@ struct CalibrationScreen: View {
     }
 
     /// `index / total · Phase · label` (+ a retake note), from whatever parts of `step` the CAM sent.
-    private static func progressText(_ step: CalibrationStep?) -> String? {
+    /// The CAM sends index 0 of 0 for the rounds before its count starts ("Colour list"): no counter then.
+    static func progressText(_ step: CalibrationStep?) -> String? {
         guard let step else { return nil }
         var parts: [String] = []
-        if let i = step.index {
+        if let i = step.index, i > 0 || (step.total ?? 0) > 0 {
             parts.append(step.total.map { "\(i) / \($0)" } ?? "\(i)")
         }
         if let phase = step.phase, !phase.isEmpty { parts.append(phase.prefix(1).uppercased() + phase.dropFirst()) }
