@@ -77,8 +77,11 @@ struct PatchColorEditor: View {
             }
         }
         .onAppear {
-            history = [patch.spec]
-            cursor = 0
+            // Seeded once: the view can appear again (after a sheet or alert) and must keep its undo history.
+            if history.isEmpty {
+                history = [patch.spec]
+                cursor = 0
+            }
             sync()
         }
         .onChange(of: model) { sync() }

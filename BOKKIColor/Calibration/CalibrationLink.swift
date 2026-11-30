@@ -196,9 +196,10 @@ final class CalibrationLink: NSObject {
 
     /// How long a dropped camera has to rejoin before the screen goes back to a new QR.
     static let rejoinWindow: Duration = .seconds(30)
-    /// No message from a connected camera for this long while a target is up: it has stopped or hung
-    /// (its own timeouts are 5 s at most), so the screen offers a way out instead of a silent target.
-    static let stallWindow: Duration = .seconds(15)
+    /// No message from a connected camera for this long while a target is up: it has stopped or hung, so the
+    /// screen offers a way out instead of a silent target. Its message timeouts are 5 s, but after the last
+    /// verify shot it stays quiet while it unlocks exposure (up to 10 s) and checks every chosen LUT.
+    static let stallWindow: Duration = .seconds(45)
 
     private(set) var state: State = .waiting
     private(set) var frame: CalibrationFrame?
@@ -221,6 +222,8 @@ final class CalibrationLink: NSObject {
     var availableCharts: () -> [String] = { [] }
     /// Every grid chart with its title and category, for `catalog` (CALIB1102).
     var catalog: () -> [CalibrationChartInfo] = { [] }
+    /// Set by the screen: whether its display lock holds the screen at full brightness right now.
+    var brightnessLocked: () -> Bool = { false }
     /// Current drawing size in points, so `shown` can report the orientation the grid was drawn in.
     var canvasSize: CGSize = .zero
 
@@ -337,7 +340,7 @@ final class CalibrationLink: NSObject {
             lastShown = nil
             state = .connected(m.device ?? peerID.displayName)
             let native = Self.screen?.nativeBounds.size ?? .zero
-            let display = CalibrationDisplayInfo(brightnessLocked: true, widthPx: Int(native.width), heightPx: Int(native.height))
+            let display = CalibrationDisplayInfo(brightnessLocked: brightnessLocked(), widthPx: Int(native.width), heightPx: Int(native.height))
             send(CalibrationEnvelope(type: "ready", pv: CalibrationProtocol.version, app: "BOKKI Chart",
                                      device: Self.modelIdentifier, display: display, charts: availableCharts(),
                                      features: ["handshake", "results", "catalog", "custom"]), to: peerID)
