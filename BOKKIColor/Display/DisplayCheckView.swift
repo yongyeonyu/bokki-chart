@@ -67,7 +67,7 @@ struct DisplayCheckView: View {
                         }
                     }
                     DisclosureGroup(tr("직접 만들기"), isExpanded: $showGuide) {
-                        VStack(alignment: .leading, spacing: 8) {
+                        VStack(alignment: .leading, spacing: ChartDesign.Space.xs) {
                             Text(tr("iOS는 앱이 True Tone·Night Shift 같은 설정을 직접 바꾸지 못하게 합니다. 대신 단축어 앱이 바꿀 수 있어서, 아래 단축어를 한 번 만들어 두면 위 버튼 한 번으로 모두 바뀝니다."))
                                 .font(.caption).foregroundStyle(.secondary)
                             Text(tr("1. 단축어 앱 › 오른쪽 위 + › ‘동작 추가’"))
@@ -80,10 +80,10 @@ struct DisplayCheckView: View {
                             Button(tr("단축어 앱 열기")) {
                                 if let url = URL(string: "shortcuts://create-shortcut") { UIApplication.shared.open(url) }
                             }
-                            .buttonStyle(.borderedProminent)
+                            .chartProminentButton()
                         }
                         .font(.callout)
-                        .padding(.vertical, 4)
+                        .padding(.vertical, ChartDesign.Space.xxs)
                     }
                 } header: {
                     Text(tr("원클릭 촬영 모드"))
@@ -103,7 +103,7 @@ struct DisplayCheckView: View {
                 }
                 Section {
                     ForEach(Array(items.enumerated()), id: \.offset) { i, item in
-                        HStack(alignment: .top, spacing: 12) {
+                        HStack(alignment: .top, spacing: ChartDesign.Space.sm) {
                             Button {
                                 if checked.contains(i) { checked.remove(i) } else { checked.insert(i) }
                             } label: {
@@ -111,7 +111,7 @@ struct DisplayCheckView: View {
                                     .foregroundStyle(checked.contains(i) ? .green : .secondary).font(.title3)
                             }
                             .buttonStyle(.borderless)
-                            VStack(alignment: .leading, spacing: 3) {
+                            VStack(alignment: .leading, spacing: ChartDesign.Space.xxs) {
                                 Text(item.title).font(.body.weight(.semibold))
                                 Text(item.path).font(.caption).foregroundStyle(.blue)
                                 Text(item.note).font(.caption).foregroundStyle(.secondary)

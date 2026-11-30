@@ -13,10 +13,10 @@ struct PatchDetailView: View {
         NavigationStack {
             List {
                 Section {
-                    HStack(spacing: 14) {
-                        RoundedRectangle(cornerRadius: 8).fill(patch.spec.color(in: current))
+                    HStack(spacing: ChartDesign.Space.sm) {
+                        Rectangle().fill(patch.spec.color(in: current))
                             .frame(width: 72, height: 72)
-                            .overlay(RoundedRectangle(cornerRadius: 8).stroke(.secondary.opacity(0.4)))
+                            .chartHairlineShape(radius: ChartDesign.Radius.md, strong: true)
                         VStack(alignment: .leading, spacing: 4) {
                             HStack {
                                 Text(patch.name).font(.headline)

@@ -34,6 +34,8 @@ struct CalibrationScreen: View {
         .ignoresSafeArea()
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
+        // Always black, whatever the system appearance: controls use white instead of the ink accent.
+        .tint(.white)
         .contentShape(Rectangle())
         .onTapGesture { if link.frame != nil { showClose.toggle() } }
         .overlay(alignment: .bottom) {
@@ -78,7 +80,7 @@ struct CalibrationScreen: View {
                 .font(.callout.weight(.semibold)).multilineTextAlignment(.center)
             HStack(spacing: 12) {
                 Button(tr("새 QR로 다시 연결")) { link.restart() }
-                    .buttonStyle(.borderedProminent)
+                    .chartProminentButton(onBlack: true)
                 Button(tr("닫기")) { dismiss() }
                     .buttonStyle(.bordered)
             }
@@ -289,7 +291,7 @@ private struct CalibrationResultView: View {
             }
             .frame(maxWidth: 640)
             Button("Done", action: done)
-                .buttonStyle(.borderedProminent).controlSize(.large)
+                .chartProminentButton(onBlack: true).controlSize(.large)
         }
         .foregroundStyle(.white)
         .padding(.horizontal, 32).padding(.vertical, 48)

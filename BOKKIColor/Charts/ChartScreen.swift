@@ -174,7 +174,7 @@ struct ChartScreen: View {
 
     private var controls: some View {
         VStack {
-            HStack(spacing: 10) {
+            HStack(spacing: ChartDesign.Space.sm) {
                 Button { dismiss() } label: { Image(systemName: "xmark") }
                 VStack(alignment: .leading, spacing: 0) {
                     Text(item.title).font(.subheadline.bold()).lineLimit(1)
@@ -197,12 +197,12 @@ struct ChartScreen: View {
                 }
             }
             .font(.title3)
-            .padding(.horizontal, 14).padding(.vertical, 8)
+            .padding(.horizontal, ChartDesign.Space.md).padding(.vertical, ChartDesign.Space.xs)
             .background(.ultraThinMaterial, in: Capsule())
-            .padding(.horizontal, 12)
+            .padding(.horizontal, ChartDesign.Space.sm)
             Spacer()
             if sequence, let chart = working {
-                HStack(spacing: 18) {
+                HStack(spacing: ChartDesign.Space.md) {
                     Button { seqIndex = (seqIndex - 1 + chart.patches.count) % chart.patches.count } label: { Image(systemName: "backward.fill") }
                     Button { seqPaused.toggle() } label: { Image(systemName: seqPaused ? "play.fill" : "pause.fill") }
                     Button { seqIndex = (seqIndex + 1) % chart.patches.count } label: { Image(systemName: "forward.fill") }
@@ -212,15 +212,15 @@ struct ChartScreen: View {
                     Button { selected = chart.patches[seqIndex] } label: { Image(systemName: "info.circle") }
                 }
                 .font(.title3)
-                .padding(10)
+                .padding(ChartDesign.Space.sm)
                 .background(.ultraThinMaterial, in: Capsule())
-                .padding(.bottom, 8)
+                .padding(.bottom, ChartDesign.Space.xs)
             } else if savedNotice {
                 Label(tr("커스텀 체커에 저장됨"), systemImage: "checkmark.circle.fill")
-                    .font(.caption.bold()).padding(8).background(.ultraThinMaterial, in: Capsule()).padding(.bottom, 8)
+                    .font(.caption.bold()).padding(ChartDesign.Space.xs).background(.ultraThinMaterial, in: Capsule()).padding(.bottom, ChartDesign.Space.xs)
             } else if item.kind != .slate {
                 Text(isTuned ? tr("튜닝 중 · ↩︎ 기본값 복원 · ⤓ 커스텀 저장") : tr("패치를 탭하면 색상 정보 · 정밀 튜닝 · 화면 탭하면 컨트롤 숨김"))
-                    .font(.caption).padding(8).background(.ultraThinMaterial, in: Capsule()).padding(.bottom, 8)
+                    .font(.caption).padding(ChartDesign.Space.xs).background(.ultraThinMaterial, in: Capsule()).padding(.bottom, ChartDesign.Space.xs)
             }
         }
         .foregroundStyle(.primary)

@@ -155,9 +155,9 @@ extension HomeView {
     /// A saved custom chart: tap to open, trailing menu to edit colours, rename or delete.
     @ViewBuilder
     fileprivate func customRow(_ chart: PatchChart, nested: Bool) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: ChartDesign.Space.xs) {
             Button { presented = ChartItem(chart) } label: {
-                HStack(spacing: 8) {
+                HStack(spacing: ChartDesign.Space.xs) {
                     if nested {
                         Image(systemName: "arrow.turn.down.right").foregroundStyle(.secondary).font(.footnote)
                     }
@@ -175,7 +175,7 @@ extension HomeView {
             }
             .buttonStyle(.borderless)
         }
-        .padding(.leading, nested ? 24 : 0)
+        .padding(.leading, nested ? ChartDesign.Space.lg : 0)
     }
 }
 
@@ -184,11 +184,10 @@ struct ChartRow: View {
     @AppStorage(SettingsKey.outputSpace) private var space: OutputSpace = .displayP3
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: ChartDesign.Space.sm) {
             thumbnail
                 .frame(width: 64, height: 42)
-                .clipShape(RoundedRectangle(cornerRadius: 5))
-                .overlay(RoundedRectangle(cornerRadius: 5).stroke(.secondary.opacity(0.3)))
+                .chartHairlineShape(radius: ChartDesign.Radius.sm)
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.title).font(.body.weight(.medium)).foregroundStyle(.primary)
                 Text(item.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(2)
