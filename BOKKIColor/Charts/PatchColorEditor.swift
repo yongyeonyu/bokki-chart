@@ -54,14 +54,14 @@ struct PatchColorEditor: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 16) {
+            VStack(spacing: ChartDesign.Space.md) {
                 swatches
                 readout
                 controls
                 channelCard
                 if model == .rgb { hexCard }
             }
-            .padding(16)
+            .padding(ChartDesign.Space.md)
             .frame(maxWidth: 640)
             .frame(maxWidth: .infinity)
         }
@@ -96,8 +96,7 @@ struct PatchColorEditor: View {
             swatch(patch.spec, title: tr("현재"))
         }
         .frame(height: 120)
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(.secondary.opacity(0.35)))
+        .chartHairlineShape(radius: ChartDesign.Radius.xl, strong: true)
     }
 
     private func swatch(_ spec: ColorSpec, title: String) -> some View {
@@ -129,8 +128,8 @@ struct PatchColorEditor: View {
                 delta("Δb*", now.z - base.z)
             }
         }
-        .padding(12)
-        .background(.background, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .padding(ChartDesign.Space.sm)
+        .chartCard()
     }
 
     private func delta(_ name: String, _ v: Double) -> some View {
@@ -144,7 +143,7 @@ struct PatchColorEditor: View {
     // MARK: Controls
 
     private var controls: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: ChartDesign.Space.sm) {
             Picker(tr("색 모델"), selection: $model) { ForEach(EditModel.allCases) { Text($0.rawValue).tag($0) } }
                 .pickerStyle(.segmented)
             if model == .rgb {
@@ -176,7 +175,7 @@ struct PatchColorEditor: View {
     }
 
     private var channelCard: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: ChartDesign.Space.md) {
             ForEach(Array(channels.enumerated()), id: \.offset) { i, ch in
                 ChannelRow(channel: ch, displayValue: values[i] * ch.scale, step: ch.step * precision.rawValue,
                            stops: stops(for: i, channel: ch)) { shown in
@@ -188,8 +187,8 @@ struct PatchColorEditor: View {
                 }
             }
         }
-        .padding(12)
-        .background(.background, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .padding(ChartDesign.Space.sm)
+        .chartCard()
     }
 
     private var hexCard: some View {
@@ -205,8 +204,8 @@ struct PatchColorEditor: View {
             Spacer()
             Text(space.title).font(.caption).foregroundStyle(.secondary)
         }
-        .padding(12)
-        .background(.background, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .padding(ChartDesign.Space.sm)
+        .chartCard()
     }
 
     // MARK: Model <-> spec
@@ -331,8 +330,8 @@ private struct ChannelRow: View {
                     .focused($focused)
                     .onSubmit(commitText)
                     .frame(width: 70)
-                    .padding(.vertical, 5).padding(.horizontal, 6)
-                    .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 6))
+                    .padding(.vertical, ChartDesign.Space.xxs).padding(.horizontal, ChartDesign.Space.xs)
+                    .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: ChartDesign.Radius.sm, style: .continuous))
                 HStack(spacing: 2) {
                     nudge("minus", -1)
                     nudge("plus", 1)
@@ -351,7 +350,7 @@ private struct ChannelRow: View {
             onCommit()
         } label: {
             Image(systemName: symbol).font(.caption.bold()).frame(width: 28, height: 28)
-                .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 6))
+                .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: ChartDesign.Radius.sm, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(direction < 0 ? tr("감소") : tr("증가"))

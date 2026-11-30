@@ -80,7 +80,7 @@ struct DisplayCheckView: View {
                             Button(tr("단축어 앱 열기")) {
                                 if let url = URL(string: "shortcuts://create-shortcut") { UIApplication.shared.open(url) }
                             }
-                            .buttonStyle(.borderedProminent)
+                            .chartProminentButton()
                         }
                         .font(.callout)
                         .padding(.vertical, 4)

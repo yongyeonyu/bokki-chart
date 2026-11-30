@@ -184,11 +184,10 @@ struct ChartRow: View {
     @AppStorage(SettingsKey.outputSpace) private var space: OutputSpace = .displayP3
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: ChartDesign.Space.sm) {
             thumbnail
                 .frame(width: 64, height: 42)
-                .clipShape(RoundedRectangle(cornerRadius: 5))
-                .overlay(RoundedRectangle(cornerRadius: 5).stroke(.secondary.opacity(0.3)))
+                .chartHairlineShape(radius: ChartDesign.Radius.sm)
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.title).font(.body.weight(.medium)).foregroundStyle(.primary)
                 Text(item.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(2)
