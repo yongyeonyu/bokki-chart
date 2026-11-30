@@ -77,8 +77,11 @@ struct PatchColorEditor: View {
             }
         }
         .onAppear {
-            history = [patch.spec]
-            cursor = 0
+            // Seeded once: the view can appear again (after a sheet or alert) and must keep its undo history.
+            if history.isEmpty {
+                history = [patch.spec]
+                cursor = 0
+            }
             sync()
         }
         .onChange(of: model) { sync() }
@@ -261,7 +264,10 @@ struct PatchColorEditor: View {
 
     private func applyHex() {
         let digits = hex.trimmingCharacters(in: CharacterSet(charactersIn: "# ")).uppercased()
-        guard digits.count == 6, let code = UInt32(digits, radix: 16) else { hex = Self.hexString(patch.spec, space); return }
+        let current = Self.hexString(patch.spec, space)
+        // Leaving the field unchanged must not round the colour to 8 bit or mark it tuned.
+        guard digits != current else { hex = current; return }
+        guard digits.count == 6, let code = UInt32(digits, radix: 16) else { hex = current; return }
         let v = Vec3(Double(code >> 16 & 0xFF), Double(code >> 8 & 0xFF), Double(code & 0xFF)) / 255
         patch.spec = .encoded(v, space: space)
         patch.tuned = true
@@ -353,12 +359,19 @@ private struct ChannelRow: View {
 
     private func clamp(_ v: Double) -> Double { min(channel.range.upperBound, max(channel.range.lowerBound, v)) }
 
+    /// Runs on return and again when the field loses focus. Text still showing the current value is not applied,
+    /// so tapping in and out does not round the colour to the shown decimals or mark it tuned. After an edit the
+    /// field shows the new value: `displayValue` is still the old one until the parent redraws this row.
     private func commitText() {
-        if let v = Double(text.replacingOccurrences(of: ",", with: ".")) {
-            onChange(clamp(v))
-            onCommit()
+        let shown = String(format: format, displayValue)
+        guard text != shown, let v = Double(text.replacingOccurrences(of: ",", with: ".")) else {
+            text = shown
+            return
         }
-        text = String(format: format, displayValue)
+        let value = clamp(v)
+        onChange(value)
+        onCommit()
+        text = String(format: format, value)
     }
 }
 

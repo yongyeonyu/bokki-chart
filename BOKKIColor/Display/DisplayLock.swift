@@ -77,6 +77,8 @@ final class DisplayLock {
     private(set) var isActive = false
     private(set) var warnings: [String] = []
     private var savedBrightness: CGFloat?
+    /// The screen is held at full brightness right now (for BOKKI CAM's `ready.display.brightnessLocked`).
+    var isBrightnessLocked: Bool { isActive && savedBrightness != nil }
     private var observers: [NSObjectProtocol] = []
     private var timer: Timer?
     static let target: CGFloat = 1.0

@@ -53,6 +53,7 @@ struct CalibrationScreen: View {
             link.chartLookup = { byID[$0] }
             link.availableCharts = { entries.map(\.info.id) }
             link.catalog = { entries.map(\.info) }
+            link.brightnessLocked = { lock.isBrightnessLocked }
             link.start()
             lock.start(lockBrightness: true)
         }
