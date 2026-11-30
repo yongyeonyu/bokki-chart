@@ -262,6 +262,22 @@ final class CalibrationCatalogTests: XCTestCase {
     }
 }
 
+@MainActor
+final class CalibrationProgressTextTests: XCTestCase {
+    func testCounterIsHiddenBeforeTheCountStarts() {
+        // BOKKI CAM's "Colour list" round: index 0 of 0.
+        XCTAssertEqual(CalibrationScreen.progressText(CalibrationStep(index: 0, total: 0, label: "Colour list", phase: "setup")),
+                       "Setup · Colour list")
+        XCTAssertEqual(CalibrationScreen.progressText(CalibrationStep(index: 0, label: "Colour list")), "Colour list")
+        XCTAssertEqual(CalibrationScreen.progressText(CalibrationStep(index: 3, total: 38, label: "red", phase: "measure")),
+                       "3 / 38 · Measure · red")
+        XCTAssertEqual(CalibrationScreen.progressText(CalibrationStep(index: 3, label: "red", retake: true)),
+                       "3 · red · Retake — hold still")
+        XCTAssertNil(CalibrationScreen.progressText(CalibrationStep(index: 0, total: 0)))
+        XCTAssertNil(CalibrationScreen.progressText(nil))
+    }
+}
+
 final class CalibrationResultDecodeTests: XCTestCase {
     func testResultDecodesPerLUTVerifyAndStaysOptional() throws {
         let json = #"{"type":"result","seq":1,"result":{"verifyLUTs":[{"id":"a","name":"A","average":1.5,"patches":[{"name":"red","deltaE":2.0}]}]}}"#
