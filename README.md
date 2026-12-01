@@ -71,7 +71,7 @@ Known gaps: the pairing token is advertised in discovery info and checked on the
 
 ## Release
 
-- Bundle `com.bokki.checker`, team `4FWG8XXYM7`, marketing version 1.0, build number `CURRENT_PROJECT_VERSION` in `project.yml` (build 5 is the one in review).
+- Bundle `com.bokki.checker`, team `4FWG8XXYM7`, marketing version 1.0, build number `CURRENT_PROJECT_VERSION` in `project.yml`. Released free on the App Store.
 - Archive and export need a local `ExportOptions.plist` (not committed), then upload with `xcrun altool --upload-app` using an App Store Connect API key.
 - The site lives in the `bokkiyaw` Cloudflare Pages project: `bokkiyaw.com/products/chart/`, `/support/chart/`, `/privacy/chart/` (old `/checker/` URLs redirect). Support mail: support@bokkiyaw.com.
 - App Privacy answers are set in the App Store Connect web UI only.
