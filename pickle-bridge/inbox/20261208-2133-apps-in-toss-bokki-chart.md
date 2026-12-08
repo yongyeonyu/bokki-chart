@@ -103,7 +103,7 @@ bokki-chart/                      (iOS 소스는 그대로)
 
 - iOS 타깃은 `BOKKIColor` 폴더만 보므로 **Xcode 빌드에 영향이 없다**(3절 확인).
 - `.gitignore`에 `apps-in-toss/bokki-chart-mini/node_modules/`, `apps-in-toss/bokki-chart-mini/dist/`, `*.ait`를 더한다.
-- **iOS 소스·JSON·`project.yml`·CAM 규격은 한 줄도 바꾸지 않는다.** 이 폴더와 `.gitignore`, `README.md`의 한 줄(아래)만 만진다.
+- **iOS 소스·JSON·`project.yml`·CAM 규격은 한 줄도 바꾸지 않는다.** 이 폴더와 `.gitignore`만 만진다. `README.md`에 미니앱 폴더 안내 한 줄을 더하는 것은 12절 5번 승인 뒤에 한다.
 
 ### 5.2 스택·버전 (2026-12-08 개발자센터 기준)
 
