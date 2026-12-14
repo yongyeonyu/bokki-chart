@@ -6,6 +6,7 @@ struct DisplayCheckView: View {
     @State private var lock = DisplayLock()
     @State private var checked: Set<Int> = []
     @State private var copiedKeyword: String?
+    @State private var showShortcutSetup = false
     @State private var showGuide = false
     /// Name of the user's Shortcuts shortcut that switches every display setting at once.
     @AppStorage(SettingsKey.shortcutName) private var shortcutName = DisplayShortcut.defaultName
@@ -39,67 +40,93 @@ struct DisplayCheckView: View {
         NavigationStack {
             List {
                 Section {
-                    // Run once for the shoot, then switch everything back when done.
-                    if shootModeOn {
-                        Label(tr("촬영 모드 켜짐 — 촬영이 끝나면 ‘지금 종료’를 누르세요"), systemImage: "record.circle")
-                            .foregroundStyle(.orange).font(.callout)
-                    }
-                    Button {
-                        DisplayShortcut.run(shortcutName)
-                        shootModeOn = true
-                    } label: {
-                        Label(tr("지금 실행"), systemImage: "bolt.badge.checkmark.fill")
-                            .font(.headline)
-                    }
-                    Button {
-                        DisplayShortcut.run(restoreName)
-                        shootModeOn = false
-                    } label: {
-                        Label(tr("지금 종료 (원래대로)"), systemImage: "arrow.uturn.backward")
-                            .font(.headline)
-                    }
-                    // Signed shortcut files bundled with the app; the share sheet's 단축어 app imports them.
-                    ForEach([shortcutName, restoreName], id: \.self) { name in
-                        if let file = DisplayShortcut.shareableFile(name) {
-                            ShareLink(item: file) {
-                                Label(String(format: tr("‘%@’ 단축어 자동 추가"), name), systemImage: "square.and.arrow.down")
+                    VStack(alignment: .leading, spacing: ChartDesign.Space.sm) {
+                        HStack {
+                            Label(
+                                shootModeOn ? tr("촬영 모드 켜짐") : tr("일반 모드"),
+                                systemImage: shootModeOn ? "record.circle" : "display"
+                            )
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(shootModeOn ? .orange : .primary)
+                            Spacer()
+                            Text(String(format: tr("%lld/%lld 확인"), checked.count, items.count))
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                        }
+                        HStack(spacing: ChartDesign.Space.xs) {
+                            Label(
+                                String(format: tr("현재 밝기 %lld%%"), Int(UIScreen.main.brightness * 100)),
+                                systemImage: "sun.max"
+                            )
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                            Spacer()
+                            if lock.warnings.isEmpty {
+                                Label(tr("문제 없음"), systemImage: "checkmark.seal.fill")
+                                    .font(.caption)
+                                    .foregroundStyle(.green)
+                            } else {
+                                Label(lock.warnings.joined(separator: " · "), systemImage: "exclamationmark.triangle.fill")
+                                    .font(.caption)
+                                    .foregroundStyle(.orange)
                             }
                         }
-                    }
-                    DisclosureGroup(tr("직접 만들기"), isExpanded: $showGuide) {
-                        VStack(alignment: .leading, spacing: ChartDesign.Space.xs) {
-                            Text(tr("iOS는 앱이 True Tone·Night Shift 같은 설정을 직접 바꾸지 못하게 합니다. 대신 단축어 앱이 바꿀 수 있어서, 아래 단축어를 한 번 만들어 두면 위 버튼 한 번으로 모두 바뀝니다."))
-                                .font(.caption).foregroundStyle(.secondary)
-                            Text(tr("1. 단축어 앱 › 오른쪽 위 + › ‘동작 추가’"))
-                            Text(tr("2. 동작을 검색해 차례로 추가하고 모두 ‘끔’으로:\n   · True Tone 설정\n   · Night Shift 설정\n   · 저전력 모드 설정\n   · 화이트 포인트 줄이기 설정\n   · 색상 필터 설정"))
-                            Text(tr("3. ‘밝기 설정’을 추가하고 100%"))
-                            Text(String(format: tr("4. 단축어 이름을 정확히 ‘%@’로 저장"), shortcutName))
-                            Text(String(format: tr("5. (선택) 같은 동작을 ‘켬’으로 바꾼 ‘%@’도 만들면 촬영 후 되돌릴 수 있습니다."), restoreName))
-                            Text(tr("자동 밝기는 단축어로도 바꿀 수 없어 설정 › 손쉬운 사용에서 한 번 꺼 두세요."))
-                                .font(.caption).foregroundStyle(.orange)
-                            Button(tr("단축어 앱 열기")) {
-                                if let url = URL(string: "shortcuts://create-shortcut") { UIApplication.shared.open(url) }
+                        HStack(spacing: ChartDesign.Space.xs) {
+                            Button {
+                                DisplayShortcut.run(shortcutName)
+                                shootModeOn = true
+                            } label: {
+                                Label(tr("지금 실행"), systemImage: "bolt.badge.checkmark.fill")
+                                    .frame(maxWidth: .infinity)
                             }
                             .chartProminentButton()
+
+                            Button {
+                                DisplayShortcut.run(restoreName)
+                                shootModeOn = false
+                            } label: {
+                                Label(tr("지금 종료"), systemImage: "arrow.uturn.backward")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.bordered)
                         }
-                        .font(.callout)
-                        .padding(.vertical, ChartDesign.Space.xxs)
+                        .font(.subheadline.weight(.medium))
+                    }
+                    .padding(.vertical, ChartDesign.Space.xxs)
+
+                    DisclosureGroup(tr("단축어 설치 · 직접 만들기"), isExpanded: $showShortcutSetup) {
+                        // Signed shortcut files bundled with the app; the share sheet's 단축어 app imports them.
+                        ForEach([shortcutName, restoreName], id: \.self) { name in
+                            if let file = DisplayShortcut.shareableFile(name) {
+                                ShareLink(item: file) {
+                                    Label(String(format: tr("‘%@’ 단축어 자동 추가"), name), systemImage: "square.and.arrow.down")
+                                }
+                            }
+                        }
+                        DisclosureGroup(tr("직접 만들기"), isExpanded: $showGuide) {
+                            VStack(alignment: .leading, spacing: ChartDesign.Space.xs) {
+                                Text(tr("iOS는 앱이 True Tone·Night Shift 같은 설정을 직접 바꾸지 못하게 합니다. 대신 단축어 앱이 바꿀 수 있어서, 아래 단축어를 한 번 만들어 두면 위 버튼 한 번으로 모두 바뀝니다."))
+                                    .font(.caption).foregroundStyle(.secondary)
+                                Text(tr("1. 단축어 앱 › 오른쪽 위 + › ‘동작 추가’"))
+                                Text(tr("2. 동작을 검색해 차례로 추가하고 모두 ‘끔’으로:\n   · True Tone 설정\n   · Night Shift 설정\n   · 저전력 모드 설정\n   · 화이트 포인트 줄이기 설정\n   · 색상 필터 설정"))
+                                Text(tr("3. ‘밝기 설정’을 추가하고 100%"))
+                                Text(String(format: tr("4. 단축어 이름을 정확히 ‘%@’로 저장"), shortcutName))
+                                Text(String(format: tr("5. (선택) 같은 동작을 ‘켬’으로 바꾼 ‘%@’도 만들면 촬영 후 되돌릴 수 있습니다."), restoreName))
+                                Text(tr("자동 밝기는 단축어로도 바꿀 수 없어 설정 › 손쉬운 사용에서 한 번 꺼 두세요."))
+                                    .font(.caption).foregroundStyle(.orange)
+                                Button(tr("단축어 앱 열기")) {
+                                    if let url = URL(string: "shortcuts://create-shortcut") { UIApplication.shared.open(url) }
+                                }
+                                .chartProminentButton()
+                            }
+                            .font(.callout)
+                            .padding(.vertical, ChartDesign.Space.xxs)
+                        }
                     }
                 } header: {
                     Text(tr("원클릭 촬영 모드"))
                 } footer: {
-                    Text(tr("‘지금 실행’은 촬영용 설정을 켜고, ‘지금 종료’는 원래대로 돌립니다. 처음 한 번 ‘자동 추가’를 누르고 공유 목록에서 ‘단축어’를 고른 뒤 ‘단축어 추가’를 누르세요. True Tone·Night Shift·저전력 모드·화이트 포인트 줄이기·색상 반전·색상 필터를 끄고 밝기를 100%로 맞춥니다. 예전에 추가한 단축어는 지우고 다시 추가하세요. 실행이 끝나면 이 앱으로 돌아옵니다."))
-                }
-                Section {
-                    LabeledContent(tr("현재 밝기"), value: "\(Int(UIScreen.main.brightness * 100))%")
-                    LabeledContent(tr("체커 화면 밝기"), value: tr("자동 100% 고정"))
-                    if lock.warnings.isEmpty {
-                        Label(tr("감지된 문제 없음"), systemImage: "checkmark.seal.fill").foregroundStyle(.green)
-                    } else {
-                        ForEach(lock.warnings, id: \.self) { Label($0, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange) }
-                    }
-                } header: { Text(tr("자동 점검")) } footer: {
-                    Text(tr("True Tone · Night Shift · 자동 밝기는 iOS가 앱에 상태를 알려주지 않으므로 아래에서 직접 확인하세요."))
+                    Text(tr("‘지금 실행’은 촬영용 설정을 켜고(체커 화면에서는 자동 100% 고정), ‘지금 종료’는 원래대로 돌립니다."))
                 }
                 Section {
                     ForEach(Array(items.enumerated()), id: \.offset) { i, item in

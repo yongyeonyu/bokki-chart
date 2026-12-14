@@ -290,4 +290,39 @@ enum GeneratedCharts {
                           patches: bars.map { Patch(name: $0.0, spec: .encoded($0.1, space: .rec709), reference: "Rec.709 100%") },
                           physicalGap: 0, physicalBorder: 0)
     }
+
+    /// 28-patch video vectorscope & waveform matrix: 75%/50% Rec.709 chroma axes, skin tones, and 7-step broadcast grays.
+    static var videoVector: PatchChart {
+        let axes: [(String, Vec3)] = [
+            ("R", Vec3(1, 0, 0)), ("Y", Vec3(1, 1, 0)), ("G", Vec3(0, 1, 0)),
+            ("C", Vec3(0, 1, 1)), ("B", Vec3(0, 0, 1)), ("M", Vec3(1, 0, 1)),
+        ]
+        let row1 = axes.map { Patch(name: "\($0.0) 75%", spec: .encoded($0.1 * 0.75, space: .rec709), reference: "Rec.709 75%") }
+            + [Patch(name: "White 100%", spec: .encoded(Vec3(1, 1, 1), space: .rec709), reference: "Rec.709 100%")]
+        let row2 = axes.map { Patch(name: "\($0.0) 50%", spec: .encoded($0.1 * 0.5, space: .rec709), reference: "Rec.709 50%") }
+            + [Patch(name: "Gray 50%", spec: .encoded(Vec3(0.5, 0.5, 0.5), space: .rec709), reference: "Rec.709 50%")]
+        let row3: [Patch] = [
+            Patch(name: "dark skin", spec: .lab(37.54, 14.37, 14.92), reference: "CC24 L* 37.54"),
+            Patch(name: "light skin", spec: .lab(64.66, 19.27, 17.50), reference: "CC24 L* 64.66"),
+        ] + koreanSkin.prefix(4).map {
+            Patch(name: $0.0, spec: .lab($0.1.x, $0.1.y, $0.1.z), reference: String(format: tr("L* %.0f · BOKKI 참고값"), $0.1.x))
+        } + [Patch(name: "18% Gray", spec: gray18, reference: "Y 0.18")]
+        let grays: [(String, Double)] = [
+            ("100%", 1.0), ("80%", 0.8), ("60%", 0.6), ("40% IRE", 0.4), ("20%", 0.2), ("7.5%", 0.075), ("0% Black", 0.0),
+        ]
+        let row4 = grays.map {
+            Patch(name: $0.0, spec: .encoded(Vec3(repeating: $0.1), space: .rec709), reference: "Rec.709 \(Int(($0.1 * 100).rounded()))%")
+        }
+        return PatchChart(
+            id: "video_vector",
+            title: tr("비디오 벡터 · 스킨 차트"),
+            subtitle: tr("75%/50% 벡터 축 · 스킨톤 6 · 7단 그레이"),
+            rows: 4,
+            columns: 7,
+            patches: row1 + row2 + row3 + row4,
+            physicalGap: 0.08,
+            physicalBorder: 0.16,
+            source: tr("Rec.709 벡터 축 + CC24 스킨 + BOKKI 정의")
+        )
+    }
 }

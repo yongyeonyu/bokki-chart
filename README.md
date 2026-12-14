@@ -9,6 +9,7 @@ On-screen color charts for tuning camera color on iPhone and iPad.
 - Pre-shoot D-Log slate for later color matching
 - Brightness locked to 100% while a chart is open
 - Skin tone charts: ITA six-class scale (BOKKI-defined chroma), Monk Skin Tone Scale, CC24 skin patches
+- Standalone BOKKI Filter reference chart: corner-marker ColorChecker Classic (after Nov 2014) layout without a BOKKI CAM link
 - BOKKI CAM calibration link: shows the charts and full-screen colors BOKKI CAM asks for; BOKKI CAM can list every grid chart (grays, skin tones, hue, white balance, custom) and send its own color grids (CALIB1102)
 - English and Korean UI, following the device language
 
@@ -28,14 +29,17 @@ Requires Xcode 16+ and iOS 17+. The `.xcodeproj` is not committed; regenerate it
 
 | Folder | Contents |
 |---|---|
-| `BOKKIColor/App` | App entry, `HomeView`, `Localization.swift` (`tr()`) |
+| `BOKKIColor/App` | App entry, `HomeView`, `ChartDesign.swift` (4 pt spacing, hairline cards, neutral ink accent tokens), `Localization.swift` (`tr()`) |
 | `BOKKIColor/Color` | Lab / XYZ / Bradford math, output spaces (Display P3, sRGB), per-patch value formatting, `ColorEdit.swift` (LCh, HSV, ΔE2000) |
 | `BOKKIColor/Data` | Chart models, catalog, generated charts (grays, CCT, hue wheel, skin ITA, ...), custom chart store |
 | `BOKKIColor/Charts` | Chart screen, patch grid, patterns, slate, per-patch detail, `PatchColorEditor` (color editor) |
 | `BOKKIColor/Display` | Pre-shoot display check, brightness lock, shoot-mode shortcuts |
-| `BOKKIColor/Calibration` | BOKKI CAM link (`_bokki-calib`, QR token pairing, CALIBV2 results), `CalibrationCatalog` (CALIB1102 chart catalog and custom grids) and the full-screen target |
+| `BOKKIColor/Calibration` | BOKKI CAM link (`_bokki-calib`, QR token pairing, CALIBV2 results), `CalibrationCatalog` (CALIB1102 chart catalog and custom grids), full-screen target, and `ReferenceChartScreen` (standalone BOKKI Filter reference chart) |
+| `BOKKIColor/Resources` | Chart datasets (JSON) and Shortcuts (`BOKKI Shoot Mode.bokkishortcut`, `BOKKI Shoot End.bokkishortcut`) |
+| `BOKKIColorTests` | Unit tests (`ColorMathTests.swift`, `ReferenceChartTests.swift`) |
 | `docs/calibration` | Protocol documents shared with BOKKI CAM (`CALIB1102-chart-catalog.md`) |
-| `BOKKIColor/Resources` | Chart datasets (JSON) and the `BOKKI Shoot Mode.bokkishortcut` file |
+
+`DESIGN.md` at the repo root is the visual reference for `ChartDesign.swift` (neutral ink palette, 4 pt grid, hairline borders).
 
 ## Localization
 

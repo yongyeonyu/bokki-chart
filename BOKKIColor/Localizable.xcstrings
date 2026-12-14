@@ -3350,6 +3350,276 @@
           }
         }
       }
+    },
+    "차트 검색": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search charts"
+          }
+        }
+      }
+    },
+    "촬영 모드 켜짐": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shoot mode on"
+          }
+        }
+      }
+    },
+    "True Tone · 밝기 확인": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "True Tone · Brightness"
+          }
+        }
+      }
+    },
+    "BOKKI CAM": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BOKKI CAM"
+          }
+        }
+      }
+    },
+    "무선 캘리브레이션": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wireless calibration"
+          }
+        }
+      }
+    },
+    "전체": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All"
+          }
+        }
+      }
+    },
+    "라벨 ON": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Labels ON"
+          }
+        }
+      }
+    },
+    "라벨 OFF": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Labels OFF"
+          }
+        }
+      }
+    },
+    "튜닝 중 · ↩︎ 복원 · ⤓ 저장": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tuned · ↩︎ Reset · ⤓ Save"
+          }
+        }
+      }
+    },
+    "패치 탭: 정보·튜닝 · 화면 탭: 숨김": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap patch: Info/Tune · Tap screen: Hide"
+          }
+        }
+      }
+    },
+    "일반 모드": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard mode"
+          }
+        }
+      }
+    },
+    "%lld/%lld 확인": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld/%lld checked"
+          }
+        }
+      }
+    },
+    "현재 밝기 %lld%%": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brightness %lld%%"
+          }
+        }
+      }
+    },
+    "문제 없음": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No issues"
+          }
+        }
+      }
+    },
+    "단축어 설치 · 직접 만들기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install or build shortcuts"
+          }
+        }
+      }
+    },
+    "‘지금 실행’은 촬영용 설정을 켜고(체커 화면에서는 자동 100% 고정), ‘지금 종료’는 원래대로 돌립니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run turns on shoot settings (chart screen locks brightness at 100%); End restores your normal settings."
+          }
+        }
+      }
+    },
+    "비디오 벡터 · 스킨 차트": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video Vector & Skin Chart"
+          }
+        }
+      }
+    },
+    "75%/50% 벡터 축 · 스킨톤 6 · 7단 그레이": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "75%/50% vector axes · 6 skin tones · 7-step gray"
+          }
+        }
+      }
+    },
+    "Rec.709 벡터 축 + CC24 스킨 + BOKKI 정의": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rec.709 vector axes + CC24 skin + BOKKI-defined"
+          }
+        }
+      }
+    },
+    "L* %.0f · BOKKI 참고값": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L* %.0f · BOKKI ref"
+          }
+        }
+      }
+    },
+    "컬러바 · 벡터스코프 · 모니터 기준 신호": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color bars · vectorscope · monitor reference signals"
+          }
+        }
+      }
+    },
+    "SMPTE RP 219 HD 컬러바": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SMPTE RP 219 HD Color Bars"
+          }
+        }
+      }
+    },
+    "16:9 HD 표준 + 램프 + PLUGE": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "16:9 HD standard + ramp + PLUGE"
+          }
+        }
+      }
+    },
+    "ISO 12233 복합 해상력": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ISO 12233 Combined Resolution"
+          }
+        }
+      }
+    },
+    "시먼스 스타 · 5° 엣지 · 쐐기 통합": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siemens star · 5° edges · wedges"
+          }
+        }
+      }
+    },
+    "USAF 1951 해상력": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USAF 1951 Resolution"
+          }
+        }
+      }
+    },
+    "3선 바 그룹/엘리먼트 · 접사/렌즈": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3-bar groups/elements · macro/lens"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

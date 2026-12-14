@@ -84,6 +84,8 @@ struct PatternView: View {
             }
         case .smpteBars:
             Canvas { ctx, s in drawSMPTE(ctx, s) }
+        case .smpteRP219:
+            Canvas { ctx, s in drawSMPTERP219(ctx, s) }
         case .siemensStar:
             Canvas { ctx, s in drawStar(ctx, s) }
         case .slantedEdge:
@@ -94,6 +96,10 @@ struct PatternView: View {
             Canvas { ctx, s in drawChecker(ctx, s) }
         case .distortionGrid:
             Canvas { ctx, s in drawGrid(ctx, s) }
+        case .usaf1951:
+            Canvas { ctx, s in drawUSAF1951(ctx, s) }
+        case .iso12233:
+            Canvas { ctx, s in drawISO12233(ctx, s) }
         }
     }
 
@@ -233,6 +239,152 @@ struct PatternView: View {
         for k in 1...3 {
             let r = min(s.width, s.height) * 0.15 * CGFloat(k)
             ctx.stroke(Path(ellipseIn: CGRect(x: center.x - r, y: center.y - r, width: 2 * r, height: 2 * r)), with: c(1, 0.2, 0.2), lineWidth: lw)
+        }
+    }
+
+    private func drawSMPTERP219(_ ctx: GraphicsContext, _ s: CGSize) {
+        let side = s.width * 0.125
+        let centerW = s.width * 0.75
+        let barW = centerW / 7
+        let h1 = s.height * (7.0 / 12.0)
+        let h2 = s.height * (1.0 / 12.0)
+        let h3 = s.height * (1.0 / 12.0)
+        let y2 = h1, y3 = h1 + h2, y4 = y3 + h3, h4 = s.height - y4
+
+        // Band 1: 40% gray sidebars + 7x 75% bars
+        ctx.fill(Path(CGRect(x: 0, y: 0, width: side + 0.5, height: h1)), with: v709(0.4, 0.4, 0.4))
+        let top75: [(Double, Double, Double)] = [
+            (0.75, 0.75, 0.75), (0.75, 0.75, 0), (0, 0.75, 0.75), (0, 0.75, 0),
+            (0.75, 0, 0.75), (0.75, 0, 0), (0, 0, 0.75),
+        ]
+        for i in 0..<7 {
+            ctx.fill(Path(CGRect(x: side + CGFloat(i) * barW, y: 0, width: barW + 0.5, height: h1)),
+                     with: v709(top75[i].0, top75[i].1, top75[i].2))
+        }
+        ctx.fill(Path(CGRect(x: side + centerW, y: 0, width: side + 0.5, height: h1)), with: v709(0.4, 0.4, 0.4))
+
+        // Band 2: 100% Cyan + 75% White + 100% Blue
+        ctx.fill(Path(CGRect(x: 0, y: y2, width: side + 0.5, height: h2)), with: v709(0, 1, 1))
+        ctx.fill(Path(CGRect(x: side, y: y2, width: centerW + 0.5, height: h2)), with: v709(0.75, 0.75, 0.75))
+        ctx.fill(Path(CGRect(x: side + centerW, y: y2, width: side + 0.5, height: h2)), with: v709(0, 0, 1))
+
+        // Band 3: 100% Yellow + 0..100% Y-ramp + 100% Red
+        ctx.fill(Path(CGRect(x: 0, y: y3, width: side + 0.5, height: h3)), with: v709(1, 1, 0))
+        let rampSteps = 64
+        let stepW = centerW / CGFloat(rampSteps)
+        for i in 0..<rampSteps {
+            let v = Double(i) / Double(rampSteps - 1)
+            ctx.fill(Path(CGRect(x: side + CGFloat(i) * stepW, y: y3, width: stepW + 0.5, height: h3)), with: v709(v, v, v))
+        }
+        ctx.fill(Path(CGRect(x: side + centerW, y: y3, width: side + 0.5, height: h3)), with: v709(1, 0, 0))
+
+        // Band 4: 15% gray + Black + 100% White + Black + PLUGE (-2/0/+2/0/+4%) + 15% gray
+        ctx.fill(Path(CGRect(x: 0, y: y4, width: side + 0.5, height: h4)), with: v709(0.15, 0.15, 0.15))
+        let black = 0.075
+        let segs: [(CGFloat, (Double, Double, Double))] = [
+            (1.5, (black, black, black)),
+            (2.0, (1, 1, 1)),
+            (1.0, (black, black, black)),
+            (0.3, (0.055, 0.055, 0.055)),
+            (0.3, (black, black, black)),
+            (0.3, (0.095, 0.095, 0.095)),
+            (0.3, (black, black, black)),
+            (0.3, (0.115, 0.115, 0.115)),
+            (1.0, (black, black, black)),
+        ]
+        var x = side
+        for (units, col) in segs {
+            let w = units * barW
+            ctx.fill(Path(CGRect(x: x, y: y4, width: w + 0.5, height: h4)), with: v709(col.0, col.1, col.2))
+            x += w
+        }
+        ctx.fill(Path(CGRect(x: side + centerW, y: y4, width: side + 0.5, height: h4)), with: v709(0.15, 0.15, 0.15))
+    }
+
+    private func drawUSAF1951(_ ctx: GraphicsContext, _ s: CGSize) {
+        ctx.fill(Path(CGRect(origin: .zero, size: s)), with: c(1, 1, 1))
+        let minDim = min(s.width, s.height)
+        let baseBar = max(1.0 / scale, minDim * 0.024)
+
+        func drawElement(at origin: CGPoint, barW: CGFloat, label: String) {
+            let len = barW * 5
+            var p = Path()
+            // 3 vertical bars (left) + 3 horizontal bars (right)
+            for i in 0..<3 {
+                p.addRect(CGRect(x: origin.x + CGFloat(i * 2) * barW, y: origin.y, width: barW, height: len))
+                p.addRect(CGRect(x: origin.x + len + barW * 1.5, y: origin.y + CGFloat(i * 2) * barW, width: len, height: barW))
+            }
+            ctx.fill(p, with: c(0, 0, 0))
+            if barW >= 1.5 {
+                let fontSize = max(8, min(14, barW * 2.2))
+                ctx.draw(
+                    Text(label).font(.system(size: fontSize, weight: .bold, design: .monospaced)).foregroundStyle(.black),
+                    at: CGPoint(x: origin.x - fontSize * 0.8, y: origin.y + len / 2)
+                )
+            }
+        }
+
+        // 4 groups arranged cleanly in a 2x2 layout, scaling by 2^(-1/6) per element.
+        let groups = [0, 1, 2, 3]
+        for (gi, grp) in groups.enumerated() {
+            let gx = s.width * (gi < 2 ? 0.14 : 0.56)
+            var gy = s.height * (gi % 2 == 0 ? 0.10 : 0.54)
+            let groupScale = pow(2.0, -Double(grp))
+            for el in 1...6 {
+                let barW = max(1.0 / scale, baseBar * groupScale * pow(2.0, -Double(el - 1) / 6.0))
+                drawElement(at: CGPoint(x: gx, y: gy), barW: barW, label: "\(grp):\(el)")
+                gy += max(12, barW * 6.5)
+            }
+        }
+    }
+
+    private func drawISO12233(_ ctx: GraphicsContext, _ s: CGSize) {
+        let bg = ColorMath.encodeSRGB(0.88)
+        ctx.fill(Path(CGRect(origin: .zero, size: s)), with: c(bg, bg, bg))
+        let m = min(s.width, s.height)
+        let center = CGPoint(x: s.width / 2, y: s.height / 2)
+
+        // Central Siemens star
+        let r = m * 0.18
+        let spokes = 72
+        var star = Path()
+        for i in stride(from: 0, to: spokes, by: 2) {
+            let a0 = Double(i) / Double(spokes) * 2 * .pi, a1 = Double(i + 1) / Double(spokes) * 2 * .pi
+            star.move(to: center)
+            star.addArc(center: center, radius: r, startAngle: .radians(a0), endAngle: .radians(a1), clockwise: false)
+            star.closeSubpath()
+        }
+        ctx.fill(star, with: c(0.1, 0.1, 0.1))
+
+        // Four 5° slanted-edge squares around the center
+        let edgeCenters = [
+            CGPoint(x: s.width * 0.18, y: s.height * 0.22),
+            CGPoint(x: s.width * 0.82, y: s.height * 0.22),
+            CGPoint(x: s.width * 0.18, y: s.height * 0.78),
+            CGPoint(x: s.width * 0.82, y: s.height * 0.78),
+        ]
+        for p in edgeCenters {
+            let side = m * 0.16
+            var t = ctx
+            t.translateBy(x: p.x, y: p.y)
+            t.rotate(by: .degrees(5))
+            t.fill(Path(CGRect(x: -side / 2, y: -side / 2, width: side, height: side)), with: c(0.12, 0.12, 0.12))
+        }
+
+        // Top & bottom converging resolution wedges
+        let lines = 15
+        let wedgeH = m * 0.16
+        let wideHalf = m * 0.12, narrowHalf = m * 0.015
+        for top in [true, false] {
+            let y0 = top ? s.height * 0.08 : s.height * 0.92
+            let y1 = top ? y0 + wedgeH : y0 - wedgeH
+            var wp = Path()
+            for i in 0..<lines {
+                let frac = CGFloat(i) / CGFloat(lines - 1) - 0.5
+                wp.move(to: CGPoint(x: center.x + frac * wideHalf * 2, y: y0))
+                wp.addLine(to: CGPoint(x: center.x + frac * narrowHalf * 2, y: y1))
+            }
+            ctx.stroke(wp, with: c(0.1, 0.1, 0.1), lineWidth: max(1, m * 0.004))
         }
     }
 }

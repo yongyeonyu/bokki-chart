@@ -1,7 +1,7 @@
 import Foundation
 
 enum PatternKind: String, Hashable, Codable {
-    case grayRamp, rgbRamps, steppedRamp32, hueWheel, smpteBars, siemensStar, slantedEdge, linePairs, checkerboard, distortionGrid
+    case grayRamp, rgbRamps, steppedRamp32, hueWheel, smpteBars, smpteRP219, siemensStar, slantedEdge, linePairs, checkerboard, distortionGrid, usaf1951, iso12233
 }
 
 enum ChartKind: Hashable {
@@ -92,11 +92,15 @@ enum ChartCatalog {
                           items: [ChartItem(g.hueGrid(count: 24)), ChartItem(g.hueGrid(count: 36)), ChartItem(g.saturationSweep),
                                   ChartItem(id: "hue_wheel", title: tr("연속 색상환"), subtitle: tr("P3 원형 그라데이션"), kind: .pattern(.hueWheel)),
                                   ChartItem(g.memory)]),
-            ChartCategory(id: "video", title: tr("비디오 표준"), symbol: "tv", summary: tr("컬러바 · 모니터 기준 신호"),
-                          items: [ChartItem(id: "smpte", title: tr("SMPTE 컬러바"), subtitle: tr("EG-1 스타일 + PLUGE"), kind: .pattern(.smpteBars)),
+            ChartCategory(id: "video", title: tr("비디오 표준"), symbol: "tv", summary: tr("컬러바 · 벡터스코프 · 모니터 기준 신호"),
+                          items: [ChartItem(g.videoVector),
+                                  ChartItem(id: "smpte_rp219", title: tr("SMPTE RP 219 HD 컬러바"), subtitle: tr("16:9 HD 표준 + 램프 + PLUGE"), kind: .pattern(.smpteRP219)),
+                                  ChartItem(id: "smpte", title: tr("SMPTE 컬러바"), subtitle: tr("EG-1 스타일 + PLUGE"), kind: .pattern(.smpteBars)),
                                   ChartItem(g.sevenBars), ChartItem(g.ebuBars), ChartItem(g.fullBars)]),
             ChartCategory(id: "optics", title: tr("선명도 · 광학"), symbol: "scope", summary: tr("포커스 · 해상력 · 왜곡 · 모아레"),
-                          items: [ChartItem(id: "star", title: tr("시먼스 스타"), subtitle: tr("포커스 · 해상력"), kind: .pattern(.siemensStar)),
+                          items: [ChartItem(id: "iso12233", title: tr("ISO 12233 복합 해상력"), subtitle: tr("시먼스 스타 · 5° 엣지 · 쐐기 통합"), kind: .pattern(.iso12233)),
+                                  ChartItem(id: "usaf1951", title: tr("USAF 1951 해상력"), subtitle: tr("3선 바 그룹/엘리먼트 · 접사/렌즈"), kind: .pattern(.usaf1951)),
+                                  ChartItem(id: "star", title: tr("시먼스 스타"), subtitle: tr("포커스 · 해상력"), kind: .pattern(.siemensStar)),
                                   ChartItem(id: "edge", title: tr("슬랜티드 엣지 5°"), subtitle: tr("e-SFR / MTF 측정용"), kind: .pattern(.slantedEdge)),
                                   ChartItem(id: "lp", title: tr("라인 페어"), subtitle: tr("1·2·3·4 px 선 · 모아레"), kind: .pattern(.linePairs)),
                                   ChartItem(id: "checker", title: tr("체커보드"), subtitle: tr("샤프닝 할로 · 정렬"), kind: .pattern(.checkerboard)),

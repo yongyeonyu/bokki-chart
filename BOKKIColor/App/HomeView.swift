@@ -12,6 +12,9 @@ struct HomeView: View {
     @State private var renaming: PatchChart?
     @State private var renameText = ""
     @State private var deleting: PatchChart?
+    @State private var searchText = ""
+    @State private var selectedCategoryID: String?
+    @AppStorage(SettingsKey.shootModeOn) private var shootModeOn = false
 
     /// Ids of every built-in chart; tuned charts filed under one of these are shown nested under it.
     private static let builtInIDs = Set(ChartCatalog.categories(custom: []).flatMap { $0.items.map(\.id) })
@@ -22,6 +25,28 @@ struct HomeView: View {
     }
 
     private var categories: [ChartCategory] { ChartCatalog.categories(custom: looseCustom) }
+
+    private var filteredCategories: [ChartCategory] {
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        return categories.compactMap { cat in
+            // When searching, search across all categories even if a chip filter was active.
+            if query.isEmpty, let selectedCategoryID, cat.id != selectedCategoryID { return nil }
+            guard !query.isEmpty else { return cat }
+            if cat.title.localizedCaseInsensitiveContains(query) { return cat }
+            let matchingItems = cat.items.filter { item in
+                item.title.localizedCaseInsensitiveContains(query)
+                    || item.subtitle.localizedCaseInsensitiveContains(query)
+                    || store.children(of: item.id).contains {
+                        $0.title.localizedCaseInsensitiveContains(query)
+                            || $0.subtitle.localizedCaseInsensitiveContains(query)
+                    }
+            }
+            guard !matchingItems.isEmpty else { return nil }
+            var copy = cat
+            copy.items = matchingItems
+            return copy
+        }
+    }
 
     #if DEBUG
     /// App Store previews: `-demoTour YES` scrolls the list and walks through the main screens on its own.
@@ -46,58 +71,120 @@ struct HomeView: View {
         NavigationStack {
             ScrollViewReader { proxy in
             List {
-                Section {
-                    Button { showCheck = true } label: {
-                        Label {
-                            VStack(alignment: .leading) {
-                                Text(tr("촬영 전 디스플레이 점검")).font(.headline)
-                                Text(tr("True Tone · Night Shift · 자동 밝기 끄기 — 항상 같은 색을 내기 위한 필수 단계"))
-                                    .font(.caption).foregroundStyle(.secondary)
-                            }
-                        } icon: { Image(systemName: "checklist") }
-                    }
-                    Button { calibrating = true } label: {
-                        Label {
-                            VStack(alignment: .leading) {
-                                Text(tr("BOKKI CAM 캘리브레이션")).font(.headline)
-                                Text(tr("근처의 BOKKI CAM과 연결 — 카메라가 요청하는 체커·색상을 전체 화면으로 표시"))
-                                    .font(.caption).foregroundStyle(.secondary)
-                            }
-                        } icon: { Image(systemName: "camera.aperture") }
-                    }
-                    Button { showingReference = true } label: {
-                        Label {
-                            Text(tr("BOKKI Filter용 차트")).font(.headline)
-                        } icon: { Image(systemName: "square.grid.3x2") }
-                    }
-                    .accessibilityIdentifier("chartForBokkiFilterButton")
-                }
-                ForEach(categories) { cat in
+                if searchText.isEmpty {
                     Section {
-                        ForEach(cat.items) { item in
-                            if cat.id == "custom", let chart = looseCustom.first(where: { $0.id == item.id }) {
-                                customRow(chart, nested: false)
-                            } else {
-                                Button { presented = item } label: { ChartRow(item: item) }
-                                // Tuned copies sit under their original, like a folder.
-                                ForEach(store.children(of: item.id)) { customRow($0, nested: true) }
+                        HStack(spacing: ChartDesign.Space.xs) {
+                            Button { showCheck = true } label: {
+                                VStack(alignment: .leading, spacing: ChartDesign.Space.xxs) {
+                                    HStack {
+                                        Image(systemName: "checklist")
+                                            .font(.headline)
+                                        Spacer()
+                                        if shootModeOn {
+                                            Circle()
+                                                .fill(Color.orange)
+                                                .frame(width: 8, height: 8)
+                                        }
+                                    }
+                                    Text(tr("디스플레이 점검"))
+                                        .font(.subheadline.weight(.semibold))
+                                        .foregroundStyle(.primary)
+                                        .lineLimit(1)
+                                    Text(shootModeOn ? tr("촬영 모드 켜짐") : tr("True Tone · 밝기 확인"))
+                                        .font(.caption)
+                                        .foregroundStyle(shootModeOn ? .orange : .secondary)
+                                        .lineLimit(1)
+                                }
+                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                                .padding(ChartDesign.Space.sm)
+                                .chartCard()
                             }
+                            .buttonStyle(.plain)
+
+                            Button { calibrating = true } label: {
+                                VStack(alignment: .leading, spacing: ChartDesign.Space.xxs) {
+                                    HStack {
+                                        Image(systemName: "camera.aperture")
+                                            .font(.headline)
+                                        Spacer()
+                                    }
+                                    Text(tr("BOKKI CAM"))
+                                        .font(.subheadline.weight(.semibold))
+                                        .foregroundStyle(.primary)
+                                        .lineLimit(1)
+                                    Text(tr("무선 캘리브레이션"))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(1)
+                                }
+                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                                .padding(ChartDesign.Space.sm)
+                                .chartCard()
+                            }
+                            .buttonStyle(.plain)
                         }
-                        if cat.id == "custom" {
-                            Button { importing = true } label: { Label(tr("CSV / CGATS 파일 가져오기"), systemImage: "plus") }
+                        .listRowInsets(EdgeInsets(top: ChartDesign.Space.xxs, leading: ChartDesign.Space.md, bottom: ChartDesign.Space.xxs, trailing: ChartDesign.Space.md))
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+
+                        Button { showingReference = true } label: {
+                            Label {
+                                Text(tr("BOKKI Filter용 차트")).font(.subheadline.weight(.medium))
+                            } icon: { Image(systemName: "square.grid.3x2") }
                         }
-                    } header: {
-                        Label(cat.title, systemImage: cat.symbol).id("hdr-" + cat.id)
-                    } footer: {
-                        Text(cat.summary)
+                        .accessibilityIdentifier("chartForBokkiFilterButton")
+                    }
+
+                    Section {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: ChartDesign.Space.xs) {
+                                categoryChip(id: nil, title: tr("전체"))
+                                ForEach(categories) { cat in
+                                    categoryChip(id: cat.id, title: cat.title)
+                                }
+                            }
+                            .padding(.vertical, ChartDesign.Space.xxs)
+                        }
+                        .listRowInsets(EdgeInsets(top: 0, leading: ChartDesign.Space.md, bottom: 0, trailing: ChartDesign.Space.md))
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
                     }
                 }
-                Section(tr("데이터 출처")) {
-                    Text(tr("X-Rite (2016) ColorChecker Classic/SG 공식 사양, BabelColor 평균값, Image Engineering TE226 V2 — colour-science 데이터셋(BSD-3) 경유. Monk Skin Tone Scale © Google, CC BY 4.0. ColorChecker는 X-Rite/Calibrite의 상표이며 본 앱은 호환 레퍼런스 값을 표시합니다. 'BOKKI 참고값' 표기는 자체 정의값입니다."))
-                        .font(.caption2).foregroundStyle(.secondary)
+
+                if filteredCategories.isEmpty {
+                    ContentUnavailableView.search(text: searchText)
+                        .listRowBackground(Color.clear)
+                } else {
+                    ForEach(filteredCategories) { cat in
+                        Section {
+                            ForEach(cat.items) { item in
+                                if cat.id == "custom", let chart = looseCustom.first(where: { $0.id == item.id }) {
+                                    customRow(chart, nested: false)
+                                } else {
+                                    Button { presented = item } label: { ChartRow(item: item) }
+                                    // Tuned copies sit under their original, like a folder.
+                                    ForEach(store.children(of: item.id)) { customRow($0, nested: true) }
+                                }
+                            }
+                            if cat.id == "custom" {
+                                Button { importing = true } label: { Label(tr("CSV / CGATS 파일 가져오기"), systemImage: "plus") }
+                            }
+                        } header: {
+                            Label(cat.title, systemImage: cat.symbol).id("hdr-" + cat.id)
+                        } footer: {
+                            Text(cat.summary)
+                        }
+                    }
+                }
+                if searchText.isEmpty && selectedCategoryID == nil {
+                    Section(tr("데이터 출처")) {
+                        Text(tr("X-Rite (2016) ColorChecker Classic/SG 공식 사양, BabelColor 평균값, Image Engineering TE226 V2 — colour-science 데이터셋(BSD-3) 경유. Monk Skin Tone Scale © Google, CC BY 4.0. ColorChecker는 X-Rite/Calibrite의 상표이며 본 앱은 호환 레퍼런스 값을 표시합니다. 'BOKKI 참고값' 표기는 자체 정의값입니다."))
+                            .font(.caption2).foregroundStyle(.secondary)
+                    }
                 }
             }
             .navigationTitle("BOKKI Chart")
+            .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .automatic), prompt: tr("차트 검색"))
             .toolbar {
                 Button { showSettings = true } label: { Image(systemName: "gearshape") }
             }
@@ -152,6 +239,25 @@ struct HomeView: View {
 }
 
 extension HomeView {
+    @ViewBuilder
+    fileprivate func categoryChip(id: String?, title: String) -> some View {
+        let selected = selectedCategoryID == id
+        Button {
+            withAnimation(.easeInOut(duration: 0.15)) {
+                selectedCategoryID = selected && id != nil ? nil : id
+            }
+        } label: {
+            Text(title)
+                .font(.caption.weight(.medium))
+                .padding(.horizontal, ChartDesign.Space.sm)
+                .padding(.vertical, 6)
+                .background(selected ? Color.accentColor : Color(.secondarySystemGroupedBackground), in: Capsule())
+                .foregroundStyle(selected ? Color(uiColor: .systemBackground) : .primary)
+                .overlay(Capsule().strokeBorder(ChartDesign.hairline, lineWidth: selected ? 0 : 1))
+        }
+        .buttonStyle(.plain)
+    }
+
     /// A saved custom chart: tap to open, trailing menu to edit colours, rename or delete.
     @ViewBuilder
     fileprivate func customRow(_ chart: PatchChart, nested: Bool) -> some View {
@@ -191,6 +297,15 @@ struct ChartRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.title).font(.body.weight(.medium)).foregroundStyle(.primary)
                 Text(item.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+            }
+            Spacer(minLength: 0)
+            if case let .patches(chart) = item.kind {
+                Text("\(chart.patches.count)p")
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .overlay(RoundedRectangle(cornerRadius: ChartDesign.Radius.sm, style: .continuous).strokeBorder(ChartDesign.hairline, lineWidth: 1))
             }
         }
     }

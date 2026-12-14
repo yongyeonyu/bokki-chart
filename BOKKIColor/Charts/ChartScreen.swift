@@ -135,7 +135,7 @@ struct ChartScreen: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { savedNotice = false }
     }
 
-    /// Shows the controls and hides them again 1 s after the last interaction.
+    /// Shows the controls and hides them again 2.5 s after the last interaction.
     private func reveal() {
         withAnimation(.easeInOut(duration: 0.15)) { showControls = true }
         scheduleHide()
@@ -146,12 +146,12 @@ struct ChartScreen: View {
         withAnimation(.easeInOut(duration: 0.15)) { showControls = false }
     }
 
-    /// Hides after 1 s, unless a sheet, alert or the settings menu is open.
+    /// Hides after 2.5 s, unless a sheet, alert or the settings menu is open.
     private func scheduleHide() {
         hideTask?.cancel()
         guard !settingsOpen, selected == nil, !saving else { return }
         hideTask = Task {
-            try? await Task.sleep(for: .seconds(1))
+            try? await Task.sleep(for: .seconds(2.5))
             guard !Task.isCancelled else { return }
             hideNow()
         }
@@ -200,6 +200,47 @@ struct ChartScreen: View {
             .padding(.horizontal, ChartDesign.Space.md).padding(.vertical, ChartDesign.Space.xs)
             .background(.ultraThinMaterial, in: Capsule())
             .padding(.horizontal, ChartDesign.Space.sm)
+
+            if !sequence {
+                HStack(spacing: ChartDesign.Space.xs) {
+                    Button {
+                        let all = OutputSpace.allCases
+                        if let i = all.firstIndex(of: space) { space = all[(i + 1) % all.count] }
+                        scheduleHide()
+                    } label: {
+                        Text(space.title)
+                            .font(.caption.monospaced().weight(.medium))
+                            .padding(.horizontal, ChartDesign.Space.sm)
+                            .padding(.vertical, 5)
+                            .background(.ultraThinMaterial, in: Capsule())
+                    }
+                    if isPatches || item.kind == .slate {
+                        Button {
+                            aspectRaw = (aspect == .physical ? AspectMode.fill : .physical).rawValue
+                            scheduleHide()
+                        } label: {
+                            Text(aspect.title)
+                                .font(.caption.weight(.medium))
+                                .padding(.horizontal, ChartDesign.Space.sm)
+                                .padding(.vertical, 5)
+                                .background(.ultraThinMaterial, in: Capsule())
+                        }
+                    }
+                    if isPatches {
+                        Button {
+                            showLabels.toggle()
+                            scheduleHide()
+                        } label: {
+                            Text(showLabels ? tr("라벨 ON") : tr("라벨 OFF"))
+                                .font(.caption.weight(.medium))
+                                .padding(.horizontal, ChartDesign.Space.sm)
+                                .padding(.vertical, 5)
+                                .background(.ultraThinMaterial, in: Capsule())
+                        }
+                    }
+                }
+                .padding(.top, ChartDesign.Space.xxs)
+            }
             Spacer()
             if sequence, let chart = working {
                 HStack(spacing: ChartDesign.Space.md) {
@@ -219,8 +260,9 @@ struct ChartScreen: View {
                 Label(tr("커스텀 체커에 저장됨"), systemImage: "checkmark.circle.fill")
                     .font(.caption.bold()).padding(ChartDesign.Space.xs).background(.ultraThinMaterial, in: Capsule()).padding(.bottom, ChartDesign.Space.xs)
             } else if item.kind != .slate {
-                Text(isTuned ? tr("튜닝 중 · ↩︎ 기본값 복원 · ⤓ 커스텀 저장") : tr("패치를 탭하면 색상 정보 · 정밀 튜닝 · 화면 탭하면 컨트롤 숨김"))
-                    .font(.caption).padding(ChartDesign.Space.xs).background(.ultraThinMaterial, in: Capsule()).padding(.bottom, ChartDesign.Space.xs)
+                Text(isTuned ? tr("튜닝 중 · ↩︎ 복원 · ⤓ 저장") : tr("패치 탭: 정보·튜닝 · 화면 탭: 숨김"))
+                    .font(.caption).padding(.horizontal, ChartDesign.Space.sm).padding(.vertical, ChartDesign.Space.xs)
+                    .background(.ultraThinMaterial, in: Capsule()).padding(.bottom, ChartDesign.Space.xs)
             }
         }
         .foregroundStyle(.primary)
