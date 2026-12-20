@@ -1,0 +1,47 @@
+    func testLocalAgentConsent() throws {
+        #if targetEnvironment(simulator)
+        app.launchArguments += ["-chartEphemeralGate"]
+        continueAfterFailure = false
+        app.launch()
+        let settings = app.buttons["chart.settings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 15))
+        settings.tap()
+        let agents = app.buttons["chart.agent.settings"]
+        XCTAssertTrue(agents.waitForExistence(timeout: 10))
+        agents.tap()
+        let first = app.secureTextFields["agent.pin"]
+        XCTAssertTrue(first.waitForExistence(timeout: 12))
+        XCTAssertFalse(app.buttons["chart.agent.preview"].exists)
+        let sample = String(Int.random(in: 100000...999999))
+        for field in [first, app.secureTextFields["agent.confirm"]] {
+            field.tap()
+            field.typeText(sample)
+        }
+        app.buttons["agent.unlock"].tap()
+        let list = app.collectionViews["chart.agent.list"]
+        XCTAssertTrue(list.waitForExistence(timeout: 10))
+        func revealAction(_ element: XCUIElement) {
+            for _ in 0..<5 {
+                if element.waitForExistence(timeout: 1), element.isHittable { return }
+                list.swipeUp()
+            }
+            XCTAssertTrue(element.isHittable)
+        }
+        let preview = app.buttons["chart.agent.preview"]
+        revealAction(preview)
+        let qr = app.descendants(matching: .any)["chart.agent.qr"]
+        preview.tap()
+        XCTAssertFalse(qr.exists)
+        revealAction(app.buttons["chart.agent.reject"])
+        app.buttons["chart.agent.reject"].tap()
+        XCTAssertFalse(qr.exists)
+        revealAction(preview)
+        preview.tap()
+        revealAction(app.buttons["chart.agent.approve"])
+        app.buttons["chart.agent.approve"].tap()
+        revealAction(qr)
+        #else
+        throw XCTSkip("Dedicated simulator only")
+        #endif
+    }
+}

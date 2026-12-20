@@ -10,8 +10,8 @@ settings:
     SWIFT_VERSION: "5.0"
     DEVELOPMENT_TEAM: 4FWG8XXYM7
     CODE_SIGN_STYLE: Automatic
-    MARKETING_VERSION: "1.1"
-    CURRENT_PROJECT_VERSION: "6"
+    MARKETING_VERSION: "1.1.1"
+    CURRENT_PROJECT_VERSION: "8"
     DEVELOPMENT_LANGUAGE: ko
 targets:
   BOKKIColor:
@@ -25,6 +25,8 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: BOKKIColor/Info.plist
+        CODE_SIGN_ENTITLEMENTS: BOKKIColor/BOKKIColor.entitlements
+        CHART_BYOA_HOST: ""
         INFOPLIST_KEY_CFBundleDisplayName: BOKKI Chart
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
@@ -45,6 +47,16 @@ targets:
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
+  ChartLookUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [ChartLookUITests]
+    dependencies:
+      - target: BOKKIColor
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: BOKKIColor
 schemes:
   BOKKIColor:
     build:
@@ -54,3 +66,13 @@ schemes:
     test:
       targets:
         - BOKKIColorTests
+  ChartLookChecks:
+    build:
+      targets:
+        BOKKIColor: all
+        BOKKIColorTests: [test]
+        ChartLookUITests: [test]
+    test:
+      targets:
+        - BOKKIColorTests
+        - ChartLookUITests

@@ -15,7 +15,23 @@ On-screen color charts for tuning camera color on iPhone and iPad.
 - BOKKI CAM calibration link: shows the charts and full-screen colors BOKKI CAM asks for; BOKKI CAM can list every grid chart (grays, skin tones, hue, white balance, custom) and send its own color grids (CALIB1102)
 - English and Korean UI, following the device language
 
+## BOKKI LOOK
+
+See [the cross-app recording contract](docs/bokki-look.md) for the QR format, Filter handoff, and supported cameras.
+
+Choose Osmo Pocket 3 or Osmo Action 6, the recording profile (Normal or D-Log M), a city and strength 0–10. Record the entire QR sharply for the first two seconds of each clip. Open one clip at a time in the updated BOKKI Filter. The chart records a choice for editing. It does not change the camera's recording, cut the introduction or serve as a neutral reference.
+
+For D-Log M, use the camera's own D-Log M to Rec.709 file. For Pocket 3, keep DJI's original V1 filename or use `Pocket3-DLogM-709.cube`. For Action 6, keep DJI’s original LUT-11.17 filename or use `Action6-DLogM-709.cube`. Tap Import at the end of the Filter All row once per model. Normal needs no input file. The standard QR carries `BOKKI:1:<P3|A6>:<M|N>:<0…10>:<shotguide-id>`. The camera and profile are user selections.
+
+Use the bookmark to save the exact camera, profile, city and strength. Tap a saved setup to restore it. Tap its filled bookmark to remove it. “Compare on my photo” opens the system picker. Move the divider to compare a regular photo with the selected city grade. The preview uses a temporary thumbnail up to 960 pixels. It never edits the photo or saves a copy in the recipe. This is a creative preview, with no DJI input conversion, lens correction, spatial effects or skin protection.
+
+The bundled palette is a Display P3 sampling of the standard 24 patches at each strength, without spatial finishes, scene or face corrections. Regenerate from the repository root with `swift run --package-path Tools/LookPalette --scratch-path /private/tmp/BokkiChartPaletteBuild LookPalette` on macOS 26+ with sibling BOKKI Cam and BOKKI Filter checkouts. Ship LookPalette.json, LookPreview.plist, LookSensors.json and LookSensorPreview.plist together. The latter pair adds optional CAM sensor previews for five cities. Check the four resources together with `python3 -B Tools/HandoffCheck/check_sensor_preview.py`. Run LookChartTests and LookWorkflowTests after regenerating them.
+
+The [five-app handoff check](Tools/HandoffCheck/README.md) uses synthetic MOV files and the local macOS build products to verify the QR reader, saved city aliases, LUT filenames, Editor handoff and Encoder copy. It is independent of the standalone iOS app build.
+
 ## Build
+
+For the agent-enabled iOS build, use [BYOA integration notes](docs/byoa.md). The separate `project-byoa.yml` pins the shared Swift SDK to rc.6; `project.yml` remains the standalone Chart build.
 
 The Xcode project is generated from `project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
@@ -77,8 +93,8 @@ Known gaps: the pairing token is advertised in discovery info and checked on the
 
 ## Release
 
-- Bundle `com.bokki.checker`, team `4FWG8XXYM7`, marketing version 1.1 (`CURRENT_PROJECT_VERSION` 6 in `project.yml`). Released free on the App Store.
-- Archive and export need a local `ExportOptions.plist` (not committed): `xcodebuild -exportArchive` with `destination = upload` uploads directly to App Store Connect / TestFlight (or upload an exported `.ipa` with `xcrun altool --upload-app` using an App Store Connect API key).
+- Bundle `com.bokki.checker`, team `4FWG8XXYM7`. The TestFlight candidate in `project.yml` is 1.1.1 (7). See the [release checklist](docs/chart-release-check.md) for the tested scope and Filter compatibility.
+- For local IPA preparation, use `xcodebuild -exportArchive` with a local, untracked `ExportOptions.plist`. Set `method = app-store-connect`, `destination = export`, and `manageAppVersionAndBuildNumber = false`. Check the exported version and signature before separately authorizing an upload.
 - The site lives in the `bokkiyaw` Cloudflare Pages project: `bokkiyaw.com/products/chart/`, `/support/chart/`, `/privacy/chart/` (old `/checker/` URLs redirect). Support mail: support@bokkiyaw.com.
 - App Privacy answers are set in the App Store Connect web UI only.
 
@@ -100,3 +116,7 @@ xcodebuild -project BOKKIColor.xcodeproj -scheme BOKKIColor \
 
 Values marked "BOKKI 정의" in the app are app-defined and are not published standards.
 ColorChecker is a trademark of X-Rite/Calibrite. This project is not affiliated with them.
+
+For adaptive SDR previews, also ship AdaptiveFormula.plist. See [FOURLOOK1218](docs/bokki-look.md#fourlook1218--적응형-미리보기) for regeneration and comparison with CAM.
+
+Adaptive QR v2 requires a compatible Filter build. In Normal mode, enable adaptive preview for Seoul, Otaru, Jeonju, Rome or Tokyo at strength 1–10. The QR carries `BOKKI:2:<P3|A6>:N:<1…10>:<shotguide-id>`. Filter evaluates the actual SDR footage. Existing QR codes retain their original behavior.

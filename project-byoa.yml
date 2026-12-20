@@ -1,0 +1,14 @@
+include: [project.yml]
+packages:
+  BOKKIBYOA:
+    url: https://github.com/yongyeonyu/bokki-byoa-swift
+    revision: fe08c2fc8e790b39c65397a39771f3d3676061f7
+targets:
+  BOKKIColor:
+    dependencies:
+      - package: BOKKIBYOA
+        product: BOKKIBYOA
+  BOKKIColorTests:
+    dependencies:
+      - package: BOKKIBYOA
+        product: BOKKIBYOA

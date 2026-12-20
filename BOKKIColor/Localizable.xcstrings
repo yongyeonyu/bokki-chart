@@ -1,6 +1,517 @@
 {
   "sourceLanguage": "ko",
   "strings": {
+    "이 기기에서만 테스트": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Test on this device"}}}},
+    "룩": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Look"}}}},
+    "기본 24색 예시입니다. Filter는 본편의 밝기에 맞춰 적응형 룩을 적용합니다.": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "These 24 patches show the standard look. Filter adapts to the brightness of the footage."}}}},
+    "요청을 거절했습니다.": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Request declined."}}}},
+    "샘플 요청 미리보기": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Preview sample request"}}}},
+    "연결 해제": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Disconnect"}}}},
+    "Chart 계정 인증을 준비 중입니다. 외부 요청은 받지 않습니다.": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Chart account sign-in is not available yet. External requests are disabled."}}}},
+    "승인하고 QR 표시": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Approve and show QR"}}}},
+    "거절": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Decline"}}}},
+    "요청 확인": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Check requests"}}}},
+    "연결 상태와 현재 룩을 확인하고 다시 시도하세요.": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Check the connection and current look, then try again."}}}},
+    "경계선을 밀어 비교하세요. 얼굴 보호와 로그 변환은 제외됩니다.": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Slide to compare. Face protection and log conversion are excluded."}}}},
+    "배경을 고르거나 SDR 사진으로 적응형 룩을 비교하세요.": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Pick a background or use an SDR photo to compare the adaptive look."}}}},
+    "적응형 QR은 지원 버전의 Filter에서 SDR 영상에 자동 적용됩니다. 구버전에서는 적응형을 끄고 다시 촬영하세요.": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Compatible Filter versions automatically apply the adaptive look to SDR video. For older versions, turn off adaptive preview and film the QR again."}}}},
+    "QR에는 기본 룩만 전달됩니다.": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "The QR keeps the standard look."}}}},
+    "적응형 미리보기": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "adaptive preview"}}}},
+    "사진 전체 밝기에 맞춰 그늘과 밝은 부분을 조절합니다.": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Adjust shadows and highlights to the brightness of the whole photo."}}}},
+    "어두운 표면에 주변 네온의 반사광을 더합니다.": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Reflect nearby neon on dark surfaces."}}}},
+    "밝기에 따라 필름 색과 입자를 더하고 밝은 곳에 붉은 빛이 번집니다.": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Film color and grain vary with brightness, with a red glow around highlights."}}}},
+    "따뜻한 음식 색과 질감을 살리고 흰 접시의 색은 유지합니다.": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Emphasize warm food tones and texture while keeping white plates neutral."}}}},
+    "밝은 눈과 흰색의 미세한 명암을 살립니다.": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Preserve subtle tones in snow and bright whites."}}}},
+    "밝은 배경": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Bright scene"}}}},
+    "어두운 배경": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Dark scene"}}}},
+    "주변 밝기": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Scene brightness"}}}},
+    "SDR 사진을 선택하면 Seoul 적응형 룩을 비교할 수 있습니다.": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Choose an SDR photo to compare the adaptive Seoul look."}}}},
+    "적응형 비교는 Normal과 기본 룩을 고르고 SDR 사진을 열면 사용할 수 있습니다.": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Select Normal and Standard look, then open an SDR photo for adaptive comparison."}}}},
+    "사진 전체 밝기에 맞춰 그늘과 밝은 부분을 조절합니다. QR에는 기본 룩만 전달됩니다.": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Adjust shadows and highlights to the brightness of the whole photo. The QR keeps the standard look."}}}},
+    "Seoul 적응형 미리보기": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Adaptive Seoul preview"}}}},
+    "CAM 센서 보정 예시입니다. 촬영 조건은 QR과 책갈피에 저장되지 않습니다.": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "CAM sensor preview only. The QR and bookmarks omit these settings."}}}},
+    "CAM 촬영 조건": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "CAM conditions"}}}},
+    "기본 룩": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Standard look"}}}},
+    "카메라와 같은 기종·프로필을 고르세요. 첫 2초에 QR 전체를 담고 끊지 말고 촬영하세요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Match your camera and recording profile. Keep the whole QR in frame for the first two seconds, then continue recording."
+          }
+        }
+      }
+    },
+    "사진을 다시 선택하거나 색상표로 비교하세요. 촬영 설정은 그대로 유지됩니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a photo again or compare the color patches. Your shooting settings are unchanged."
+          }
+        }
+      }
+    },
+    "다시 시도": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try Again"
+          }
+        }
+      }
+    },
+    "같은 촬영 설정으로 다시 시도하세요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again with the same shooting settings."
+          }
+        }
+      }
+    },
+    "저장한 설정을 변경할 수 없습니다": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can’t change saved settings"
+          }
+        }
+      }
+    },
+    "기존 저장 목록은 그대로 두었습니다. 현재 설정으로 QR 촬영은 가능합니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your saved list is unchanged. You can still film the QR with the current settings."
+          }
+        }
+      }
+    },
+    "Filter가 QR을 읽지 못했나요?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Did Filter miss the QR?"
+          }
+        }
+      }
+    },
+    "편집을 마친 뒤 원본 한 편을 다시 여세요. 이미 처리한 영상에서는 QR을 건너뜁니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish editing, then reopen one original clip. Filter skips the QR on clips marked as processed."
+          }
+        }
+      }
+    },
+    "첫 2초에 QR 하나만 흰 여백까지 담으세요. 초점을 맞추고 화면 반사를 피하세요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For the first two seconds, frame just one QR, including its white border. Keep it in focus and avoid glare."
+          }
+        }
+      }
+    },
+    "기종이나 프로필이 다르면 이 안내를 닫고 촬영 설정을 바꾸세요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If the camera or profile is wrong, close this guide and change the shooting settings."
+          }
+        }
+      }
+    },
+    "같은 설정으로 QR 다시 열기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the same QR again"
+          }
+        }
+      }
+    },
+    "이전에 선택한 룩이 없습니다. 촬영할 룩을 다시 선택하세요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your previous look is unavailable. Select another look to film."
+          }
+        }
+      }
+    },
+    "첫 2초에 QR 전체를 담고 촬영을 이어 가세요. 원본을 iPhone 또는 iPad로 옮긴 뒤 Filter에서 한 편만 선택하세요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Film the full QR for the first two seconds and keep recording. Transfer the original to your iPhone or iPad and select one clip in Filter."
+          }
+        }
+      }
+    },
+    "Normal은 변환 LUT 없이 선택한 룩만 적용합니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal applies only the selected look and needs no conversion LUT."
+          }
+        }
+      }
+    },
+    "Filter 열기는 선택기만 요청합니다. 편집 중이면 작업을 마친 뒤 원본을 여세요. QR을 지원하지 않는 버전은 업데이트하세요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Filter requests the picker. Finish any open edit before choosing the original clip. Update Filter if your version lacks QR support."
+          }
+        }
+      }
+    },
+    "기종·프로필·룩·강도를 확인하세요. Trim에서 QR이 완전히 사라진 장면으로 시작점을 옮긴 뒤 저장하세요. 변경이 없으면 원본이 그대로 전달될 수 있습니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check camera, profile, look and strength. In Trim, move the start to the first frame without the QR, then save. With no edits, Filter may return the original unchanged."
+          }
+        }
+      }
+    },
+    "Editor와 Encoder에는 저장본을 가져오세요. 처리 기록이 사라지고 QR이 남아 있으면 Filter에서 룩이 다시 적용될 수 있습니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use the saved copy in Editor and Encoder. If processing metadata is lost while the QR remains visible, Filter may apply the look again."
+          }
+        }
+      }
+    },
+    "선택한 기종의 DJI 변환 LUT를 원래 파일명으로 한 번만 가져오세요. 파일명이 바뀌었다면 아래 이름을 사용하세요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import the DJI conversion LUT for your camera once using its original filename. If the name has changed, use the one below."
+          }
+        }
+      }
+    },
+    "내 사진으로 비교": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compare on my photo"
+          }
+        }
+      }
+    },
+    "사진 바꾸기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change photo"
+          }
+        }
+      }
+    },
+    "색상표": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patches"
+          }
+        }
+      }
+    },
+    "원본 비율": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original portion"
+          }
+        }
+      }
+    },
+    "사진 미리보기를 만들 수 없습니다": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not preview this photo"
+          }
+        }
+      }
+    },
+    "경계선을 밀어 비교하세요. 일반 사진의 색감 예시로, 로그 변환과 피부·질감 효과는 제외됩니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slide the divider to compare. This sample uses a regular photo and excludes log conversion, skin protection and texture effects."
+          }
+        }
+      }
+    },
+    "저장한 설정 삭제": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove saved settings"
+          }
+        }
+      }
+    },
+    "현재 촬영 설정 저장": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save capture settings"
+          }
+        }
+      }
+    },
+    "저장한 촬영 설정": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved setups"
+          }
+        }
+      }
+    },
+    "룩은 꺼지고 D-Log M 변환만 적용됩니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The look is off. Only D-Log M conversion applies."
+          }
+        }
+      }
+    },
+    "룩과 로그 변환이 모두 꺼져 있습니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The look and log conversion are both off."
+          }
+        }
+      }
+    },
+    "녹화 첫 2초 동안 QR 전체를 담고, 녹화를 끊지 말고 이어서 촬영하세요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep the full QR in frame for the first 2 seconds, then keep recording in the same clip."
+          }
+        }
+      }
+    },
+    "연동 안내": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filter guide"
+          }
+        }
+      }
+    },
+    "촬영 설정": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording settings"
+          }
+        }
+      }
+    },
+    "파일 이름 복사": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy filename"
+          }
+        }
+      }
+    },
+    "Filter의 All 목록 끝에서 Import를 누르세요. 이 기기의 LUT를 등록하기 전에는 미리보기만 가능하며 저장과 공유는 할 수 없습니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Import at the end of All in Filter. Until you register this camera’s LUT, you can preview the clip but cannot save or share it."
+          }
+        }
+      }
+    },
+    "미리보기와 저장": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview and save"
+          }
+        }
+      }
+    },
+    "BOKKI Filter 열기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open BOKKI Filter"
+          }
+        }
+      }
+    },
+    "BOKKI Filter를 열 수 없습니다": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not open BOKKI Filter"
+          }
+        }
+      }
+    },
+    "QR 연동을 지원하는 BOKKI Filter가 이 기기에 설치되어 있는지 확인하세요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make sure a version of BOKKI Filter with QR support is installed on this device."
+          }
+        }
+      }
+    },
+    "룩 차트 촬영": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shoot a look chart"
+          }
+        }
+      }
+    },
+    "카메라": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera"
+          }
+        }
+      }
+    },
+    "촬영 프로필": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording profile"
+          }
+        }
+      }
+    },
+    "룩 강도": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look strength"
+          }
+        }
+      }
+    },
+    "빈티지 추천": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vintage picks"
+          }
+        }
+      }
+    },
+    "DJI 변환 LUT 다운로드": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download the conversion LUT from DJI"
+          }
+        }
+      }
+    },
+    "카메라 원본은 그대로 유지됩니다. 일부 룩을 저장하려면 Filter PRO가 필요합니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your camera original stays unchanged. Saving some looks requires Filter PRO."
+          }
+        }
+      }
+    },
+    "촬영용 QR 차트 열기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show QR chart"
+          }
+        }
+      }
+    },
+    "룩을 불러올 수 없습니다": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looks unavailable"
+          }
+        }
+      }
+    },
+    "QR을 만들 수 없습니다": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not create QR code"
+          }
+        }
+      }
+    },
     " (개멋 밖, 클립됨)": {
       "localizations": {
         "en": {

@@ -6,7 +6,9 @@ struct HomeView: View {
     @State private var showCheck = false
     @State private var calibrating = false
     @State private var showingReference = false
+    @State private var showingLooks = false
     @State private var showSettings = false
+    @State private var showAgentSettings = false
     @State private var importing = false
     @State private var importError: String?
     @State private var renaming: PatchChart?
@@ -73,6 +75,13 @@ struct HomeView: View {
             List {
                 if searchText.isEmpty {
                     Section {
+                        Button { showingLooks = true } label: { LookChartBanner() }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("look.start")
+                            .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 6, trailing: 16))
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
+
                         HStack(spacing: ChartDesign.Space.xs) {
                             Button { showCheck = true } label: {
                                 VStack(alignment: .leading, spacing: ChartDesign.Space.xxs) {
@@ -187,6 +196,7 @@ struct HomeView: View {
             .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .automatic), prompt: tr("차트 검색"))
             .toolbar {
                 Button { showSettings = true } label: { Image(systemName: "gearshape") }
+                    .accessibilityIdentifier("chart.settings")
             }
             #if DEBUG
             .task { await demoTour(proxy) }
@@ -204,7 +214,18 @@ struct HomeView: View {
         .sheet(isPresented: $showCheck) { DisplayCheckView() }
         .fullScreenCover(isPresented: $calibrating) { CalibrationScreen().environment(store) }
         .fullScreenCover(isPresented: $showingReference) { ReferenceChartScreen() }
+        .fullScreenCover(isPresented: $showingLooks) { LookChartScreen() }
         .sheet(isPresented: $showSettings) { SettingsView() }
+        #if canImport(BOKKIBYOA)
+        .sheet(isPresented: $showAgentSettings) {
+            NavigationStack { ChartAgentView(login: nil) }
+        }
+        .onOpenURL { url in
+            // This address only opens settings. It grants no connection or task approval.
+            guard url.absoluteString == "bokki-byoa-chart://connect" else { return }
+            showAgentSettings = true
+        }
+        #endif
         .fileImporter(isPresented: $importing, allowedContentTypes: [.commaSeparatedText, .plainText, .text, .data]) { result in
             do {
                 let url = try result.get()

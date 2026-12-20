@@ -202,6 +202,12 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                #if canImport(BOKKIBYOA)
+                Section {
+                    NavigationLink("AI Agents") { ChartAgentView(login: nil) }
+                        .accessibilityIdentifier("chart.agent.settings")
+                }
+                #endif
                 Section {
                     Picker(tr("출력 색공간"), selection: $space) { ForEach(OutputSpace.allCases) { Text($0.title).tag($0) } }
                 } footer: {

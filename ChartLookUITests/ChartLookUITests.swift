@@ -1,0 +1,182 @@
+import XCTest
+
+// Run only on a dedicated simulator. The real app's saved preferences stay untouched.
+@MainActor
+final class ChartLookUITests: XCTestCase {
+    private lazy var app = XCUIApplication()
+
+    private func open(_ language: String, large: Bool = false, useSavedProfile: Bool = false) throws {
+        #if !targetEnvironment(simulator)
+        throw XCTSkip("Use an isolated simulator")
+        #else
+        continueAfterFailure = false
+        app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", language == "ko" ? "ko_KR" : "en_US",
+                               "-look.city", "shotguide-golden_years_film", "-look.amount", "8"]
+        if large {
+            app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
+        } else if !useSavedProfile {
+            app.launchArguments += ["-look.camera", "P3", "-look.log", "YES"]
+        }
+        app.launch()
+        let start = app.buttons["look.start"]
+        XCTAssertTrue(start.waitForExistence(timeout: 12))
+        start.tap()
+        #endif
+    }
+
+    private func reveal(_ element: XCUIElement) {
+        for _ in 0..<5 {
+            if element.waitForExistence(timeout: 1), element.isHittable { return }
+            app.swipeUp()
+        }
+        XCTAssertTrue(element.isHittable)
+    }
+
+    private func capture(_ name: String) {
+        #if targetEnvironment(simulator)
+        let frame = XCTAttachment(screenshot: app.screenshot())
+        frame.name = name
+        frame.lifetime = .keepAlways
+        add(frame)
+        #endif
+    }
+
+    func testFilmAndReopenFromHelp() throws {
+        try open("ko")
+        let show = app.buttons["look.show"]
+        XCTAssertTrue(show.waitForExistence(timeout: 8))
+        reveal(show)
+        capture("look")
+        show.tap()
+        let slate = app.descendants(matching: .any)["look.slate"].firstMatch
+        XCTAssertTrue(slate.waitForExistence(timeout: 8))
+        let filmed = slate.label
+        XCTAssertTrue(filmed.contains("Rome") && filmed.contains("8/10") && filmed.contains("D-Log M"))
+        capture("qr")
+        slate.tap()
+        let help = app.buttons["Filter가 QR을 읽지 못했나요?"]
+        reveal(help)
+        capture("guide")
+        help.tap()
+        let retry = app.buttons["look.reopen"]
+        reveal(retry)
+        capture("retry")
+        retry.tap()
+        XCTAssertTrue(slate.waitForExistence(timeout: 8))
+        XCTAssertEqual(slate.label, filmed)
+        slate.tap()
+        XCTAssertTrue(app.buttons["look.filter"].waitForExistence(timeout: 8))
+    }
+
+    func testLargeTypeNormalAndMissingFilter() throws {
+        try open("en", large: true)
+        let normal = app.buttons["Normal"]
+        reveal(normal)
+        normal.tap()
+        XCTAssertTrue(normal.isSelected)
+        let guide = app.buttons["look.guide"]
+        reveal(guide)
+        capture("large")
+        guide.tap()
+        let open = app.buttons["look.filter"]
+        XCTAssertTrue(open.waitForExistence(timeout: 8))
+        XCTAssertFalse(app.descendants(matching: .any)["Download the conversion LUT from DJI"].exists)
+        capture("normal")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Normal'")).firstMatch.exists)
+        open.tap()
+        XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 8))
+        capture("missing")
+        app.alerts.firstMatch.buttons.firstMatch.tap()
+        XCTAssertTrue(open.waitForExistence(timeout: 5))
+    }
+
+    func testSaveAndRestoreAction6AfterRelaunch() throws {
+        try open("ko", useSavedProfile: true)
+        let camera = app.buttons["Osmo Action 6"]
+        XCTAssertTrue(camera.waitForExistence(timeout: 8))
+        camera.tap()
+        app.buttons["D-Log M"].tap()
+        let save = app.buttons["현재 촬영 설정 저장"]
+        let remove = app.buttons["저장한 설정 삭제"]
+        let added = save.waitForExistence(timeout: 2)
+        if added { save.tap() }
+        XCTAssertTrue(remove.waitForExistence(timeout: 4))
+        app.buttons["Osmo Pocket 3"].tap()
+        app.buttons["Normal"].tap()
+        app.terminate()
+
+        try open("ko", useSavedProfile: true)
+        XCTAssertTrue(app.buttons["Normal"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["Normal"].isSelected)
+        let bookmark = app.buttons.matching(NSPredicate(
+            format: "label CONTAINS 'Rome' AND label CONTAINS '8/10' AND label CONTAINS 'Osmo Action 6' AND label CONTAINS 'D-Log M'"
+        )).firstMatch
+        // XCTest can report a partially visible row as hittable even when its
+        // centre is behind the pinned QR button on a small screen.
+        XCTAssertTrue(bookmark.waitForExistence(timeout: 5))
+        let footer = app.buttons["look.guide"]
+        if bookmark.frame.maxY >= footer.frame.minY {
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.61))
+            let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.23))
+            start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.25)
+        }
+        XCTAssertLessThan(bookmark.frame.midY, footer.frame.minY)
+        XCTAssertTrue(bookmark.isHittable)
+        bookmark.tap()
+        app.swipeDown()
+        XCTAssertTrue(camera.isSelected && app.buttons["D-Log M"].isSelected)
+        if added {
+            remove.tap()
+            XCTAssertTrue(save.waitForExistence(timeout: 4))
+        }
+        app.buttons["look.guide"].tap()
+        XCTAssertTrue(app.buttons["look.filter"].waitForExistence(timeout: 8))
+        capture("action")
+        reveal(app.staticTexts["DJI OSMO Action 6 D-LogM to Rec.709 LUT-11.17.cube"])
+        XCTAssertFalse(app.staticTexts["DJI OSMO Pocket 3 D-Log M to Rec.709 V1.cube"].exists)
+    }
+}
+
+extension ChartLookUITests {
+    func testLocalAgentConsent() throws {
+        #if targetEnvironment(simulator)
+        continueAfterFailure = false
+        app.launch()
+        let settings = app.buttons["chart.settings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 15))
+        settings.tap()
+        let agents = app.buttons["chart.agent.settings"]
+        XCTAssertTrue(agents.waitForExistence(timeout: 10))
+        agents.tap()
+        XCTAssertTrue(app.buttons["BOKKI BYOA 열기"].waitForExistence(timeout: 12))
+        XCTAssertTrue(app.buttons["연결 상태 다시 확인"].exists)
+        XCTAssertTrue(app.switches["chart.agent.requests"].exists)
+        XCTAssertFalse(app.secureTextFields["agent.pin"].exists)
+        XCTAssertFalse(app.buttons["이 앱의 AI 연결 관리 맡기기"].exists)
+        let list = app.collectionViews["chart.agent.list"]
+        XCTAssertTrue(list.waitForExistence(timeout: 10))
+        func revealAction(_ element: XCUIElement) {
+            for _ in 0..<5 {
+                if element.waitForExistence(timeout: 1), element.isHittable { return }
+                list.swipeUp()
+            }
+            XCTAssertTrue(element.isHittable)
+        }
+        let preview = app.buttons["chart.agent.preview"]
+        revealAction(preview)
+        let qr = app.descendants(matching: .any)["chart.agent.qr"]
+        preview.tap()
+        XCTAssertFalse(qr.exists)
+        revealAction(app.buttons["chart.agent.reject"])
+        app.buttons["chart.agent.reject"].tap()
+        XCTAssertFalse(qr.exists)
+        revealAction(preview)
+        preview.tap()
+        revealAction(app.buttons["chart.agent.approve"])
+        app.buttons["chart.agent.approve"].tap()
+        revealAction(qr)
+        #else
+        throw XCTSkip("Dedicated simulator only")
+        #endif
+    }
+}

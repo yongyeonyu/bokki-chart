@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>ChartBYOAHost</key>
+	<string>$(CHART_BYOA_HOST)</string>
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>ko</string>
@@ -22,6 +24,14 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>bokkichecker</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.bokki.checker.byoa</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>bokki-byoa-chart</string>
 			</array>
 		</dict>
 	</array>
