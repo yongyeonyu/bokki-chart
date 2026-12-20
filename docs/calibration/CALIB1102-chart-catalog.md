@@ -1,6 +1,8 @@
 # CALIB1102 — BOKKI CAM ↔ BOKKI Chart: chart catalog and custom colours (additive to CALIB1101)
 
-Extends [CALIB1101](CALIB1101-checker-link.md) so BOKKI CAM can use **every chart BOKKI Chart has**
+[페이즈 진행 상태·모델 배정·실행 규칙](../chart-phases.md)
+
+Extends [CALIB1101](../../BOKKIColor/Calibration/CalibrationLink.swift) so BOKKI CAM can use **every chart BOKKI Chart has**
 (grays, skin tones, hue grids, white-balance fields, video bars, the user's custom charts) and can
 also **send its own colours** to be shown. Protocol version stays **`pv` 1**: everything here is
 additive and announced in `ready.features`, so an old CAM or an old Chart keeps working.

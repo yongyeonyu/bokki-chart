@@ -142,7 +142,8 @@ def main():
                 copy_module(path, name, work)
         (work / "FilterSlate.swift").write_text(filter_source())
         shutil.copyfile(RESOURCES / "LookPalette.json", work / "LookPalette.json")
-        run("lockf", "-k", "/tmp/bokki-build.lock", "swiftc", "-target", "arm64-apple-macos26.0", "-parse-as-library", "-j", "1",
+        run("lockf", "-k", "-t", "900", "/tmp/bokki-build.lock", "swiftc", "-target", "arm64-apple-macos26.0", "-parse-as-library", "-j", "1",
+            "-module-cache-path", work / "modules",
             "-I", work, *sorted(work.glob("*.o")), ROOT / "BOKKIColor/Charts/LookHandoff.swift",
             work / "FilterSlate.swift", Path(__file__).with_name("Check.swift"), "-o", work / "check")
         run(work / "check", *(["--adaptive-only"] if paths.adaptive_only else []), cwd=work)

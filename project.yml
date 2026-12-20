@@ -11,7 +11,7 @@ settings:
     DEVELOPMENT_TEAM: 4FWG8XXYM7
     CODE_SIGN_STYLE: Automatic
     MARKETING_VERSION: "1.1.1"
-    CURRENT_PROJECT_VERSION: "8"
+    CURRENT_PROJECT_VERSION: "28"
     DEVELOPMENT_LANGUAGE: ko
 targets:
   BOKKIColor:
@@ -64,6 +64,9 @@ schemes:
         BOKKIColor: all
         BOKKIColorTests: [test]
     test:
+      # Keep the host from starting a sandbox purchase lookup before SKTestSession.
+      commandLineArguments:
+        "-previewPage detail": true
       targets:
         - BOKKIColorTests
   ChartLookChecks:
@@ -73,6 +76,9 @@ schemes:
         BOKKIColorTests: [test]
         ChartLookUITests: [test]
     test:
+      # Keep the host from starting a sandbox purchase lookup before SKTestSession.
+      commandLineArguments:
+        "-previewPage detail": true
       targets:
         - BOKKIColorTests
         - ChartLookUITests

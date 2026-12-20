@@ -1,5 +1,7 @@
 # BOKKI Chart · Mac 에이전트 시험
 
+[페이즈 진행 상태·모델 배정·실행 규칙](../../docs/chart-phases.md)
+
 Chart의 Swift 코드로 동작하는 Mac 전용 작업기다. iOS TestFlight 1.1.1(8)과 분리되어 있다. 실제 사진, 운영 키, 다른 앱의 인증을 연결하지 않는다.
 
 ## 실행과 확인

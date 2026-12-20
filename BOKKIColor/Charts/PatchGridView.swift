@@ -64,32 +64,36 @@ struct PatchGridView: View {
     var onSelect: (Patch?) -> Void = { _ in }
 
     var body: some View {
-        GeometryReader { geo in
-            let layout = PatchLayout(chart: chart, in: geo.size, aspect: aspect)
-            ZStack(alignment: .topLeading) {
-                Canvas { ctx, size in
-                    ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(surround.spec.color(in: space)))
-                    ctx.fill(Path(layout.card), with: .color(.black))
-                    for (i, rect) in layout.rects.enumerated() where i < chart.patches.count {
-                        ctx.fill(Path(rect), with: .color(chart.patches[i].spec.color(in: space)))
+        if chart.isPhotoLook {
+            PhotoLookPreview(chart: chart)
+        } else {
+            GeometryReader { geo in
+                let layout = PatchLayout(chart: chart, in: geo.size, aspect: aspect)
+                ZStack(alignment: .topLeading) {
+                    Canvas { ctx, size in
+                        ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(surround.spec.color(in: space)))
+                        ctx.fill(Path(layout.card), with: .color(.black))
+                        for (i, rect) in layout.rects.enumerated() where i < chart.patches.count {
+                            ctx.fill(Path(rect), with: .color(chart.patches[i].spec.color(in: space)))
+                        }
                     }
-                }
-                if showLabels {
-                    ForEach(Array(chart.patches.enumerated()), id: \.offset) { i, patch in
-                        if i < layout.rects.count {
-                            PatchLabel(patch: patch, space: space, compact: layout.rects[i].width < 90)
-                                .frame(width: layout.rects[i].width, height: layout.rects[i].height)
-                                .offset(x: layout.rects[i].minX, y: layout.rects[i].minY)
+                    if showLabels {
+                        ForEach(Array(chart.patches.enumerated()), id: \.offset) { i, patch in
+                            if i < layout.rects.count {
+                                PatchLabel(patch: patch, space: space, compact: layout.rects[i].width < 90)
+                                    .frame(width: layout.rects[i].width, height: layout.rects[i].height)
+                                    .offset(x: layout.rects[i].minX, y: layout.rects[i].minY)
+                            }
                         }
                     }
                 }
+                .contentShape(Rectangle())
+                .gesture(SpatialTapGesture().onEnded { e in
+                    if let i = layout.index(at: e.location), i < chart.patches.count { onSelect(chart.patches[i]) } else { onSelect(nil) }
+                })
             }
-            .contentShape(Rectangle())
-            .gesture(SpatialTapGesture().onEnded { e in
-                if let i = layout.index(at: e.location), i < chart.patches.count { onSelect(chart.patches[i]) } else { onSelect(nil) }
-            })
+            .accessibilityIgnoresInvertColors()
         }
-        .accessibilityIgnoresInvertColors()
     }
 }
 

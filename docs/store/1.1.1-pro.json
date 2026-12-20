@@ -1,0 +1,20 @@
+{
+"ko":["사진 차트, 고해상도 PNG, 인쇄 PDF, LUT와 색상 수치 출력","설정에 구매·복원 가이드와 AI Agents를 추가했습니다. 연결된 AI의 QR 생성 요청은 기종과 룩을 확인한 뒤 승인하거나 거절할 수 있습니다. 승인하면 원 요청자에게 QR PNG를 보냅니다."],
+"en-US":["Photo charts, high-res PNG, print PDF, LUT and data","Settings now includes a purchase and restore guide and AI Agents. For a connected AI request, check the camera and look before approving or declining. Approval sends a QR PNG to the requester."],
+"ja":["写真からのチャート作成、高解像度PNG、印刷用PDF、LUT、色データの書き出し","設定に購入と復元のガイド、AI Agentsを追加。接続したAIの依頼は機種とルックを確認して承認または拒否できます。承認すると依頼元にQR画像をPNGで返します。"],
+"zh-Hans":["从照片生成色卡，导出高清PNG、打印PDF、LUT和颜色数据","设置中新增购买与恢复指南和 AI Agents。收到已连接的 AI 的请求后，可核对机型与风格并批准或拒绝。批准后以 PNG 返回二维码。"],
+"zh-Hant":["從照片建立色卡，輸出高解析度PNG、列印PDF、LUT與色彩資料","設定新增購買與回復購買指南及 AI Agents。收到已連結 AI 的要求後，可確認機型和風格，選擇核准或拒絕。核准後會傳回 QR 碼 PNG。"],
+"de-DE":["Fototafeln, HD-PNG, Druck-PDF, LUT und Farbwerte","In den Einstellungen findest du Hilfe zum Kauf und zur Wiederherstellung sowie AI Agents. Prüfe Kamera und Look, bevor du eine Anfrage annimmst oder ablehnst. Bei Zustimmung erhält der Absender den QR-Code als PNG."],
+"fr-FR":["Chartes photo, PNG HD, PDF, LUT et données couleur","Les réglages regroupent le guide d’achat et de restauration et AI Agents. Vérifiez la caméra et le rendu avant d’accepter ou de refuser une demande. Après accord, le demandeur reçoit le QR code en PNG."],
+"es-ES":["Cartas de fotos, PNG HD, PDF, LUT y datos de color","En Ajustes encontrarás la guía de compra y restauración y AI Agents. Revisa la cámara y el estilo antes de aceptar o rechazar una solicitud. Al aprobarla, se envía el QR en PNG a quien lo solicitó."],
+"it":["Tavole da foto, PNG HD, PDF, LUT e valori colore","Nelle impostazioni trovi la guida per acquistare e ripristinare e la sezione AI Agents. Verifica fotocamera e look prima di accettare o rifiutare la richiesta. Se accetti, il richiedente riceve il QR in PNG."],
+"pt-BR":["Cartelas de fotos, PNG HD, PDF, LUT e dados de cor","Os ajustes incluem um guia de compra e restauração e a seção AI Agents. Confira a câmera e o visual antes de aceitar ou recusar o pedido. Ao aprovar, o código QR é enviado em PNG ao solicitante."],
+"ru":["Карты из фото, PNG HD, PDF, LUT и данные о цвете","В настройках появились инструкции по покупке и восстановлению, а также AI Agents. Проверьте камеру и стиль и примите или отклоните запрос. После одобрения автор запроса получает QR-код в PNG."],
+"tr":["Fotoğraftan kart, HD PNG, baskı PDF, LUT ve renk verisi","Ayarlarda satın alma ve geri yükleme kılavuzu ile AI Agents bölümü yer alıyor. Kamera ve görünümü denetleyip isteği onaylayın veya reddedin. Onaylarsanız QR kodu PNG olarak isteği gönderene iletilir."],
+"id":["Bagan foto, PNG HD, PDF cetak, LUT dan data warna","Pengaturan kini memuat panduan pembelian dan pemulihan serta AI Agents. Periksa kamera dan tampilan sebelum menyetujui atau menolak permintaan. Setelah disetujui, kode QR dikirim sebagai PNG kepada peminta."],
+"ms":["Carta foto, PNG HD, PDF cetak, LUT dan data warna","Tetapan kini merangkumi panduan pembelian dan pemulihan serta AI Agents. Semak kamera dan gaya sebelum menerima atau menolak permintaan. Selepas diluluskan, kod QR dihantar sebagai PNG kepada pemohon."],
+"vi":["Bảng từ ảnh, PNG HD, PDF in, LUT và dữ liệu màu","Cài đặt có hướng dẫn mua và khôi phục cùng mục AI Agents. Kiểm tra máy ảnh và phong cách trước khi chấp nhận hoặc từ chối yêu cầu. Khi bạn duyệt, mã QR được gửi dưới dạng PNG cho người yêu cầu."],
+"th":["สร้างชาร์ตจากภาพ ส่งออก PNG คมชัด PDF LUT และค่าสี","เพิ่มคู่มือซื้อและกู้คืนสินค้าและ AI Agents ในการตั้งค่า ตรวจสอบกล้องและลุคก่อนอนุมัติหรือปฏิเสธคำขอ เมื่ออนุมัติแล้วระบบจะส่งรหัส QR แบบ PNG ให้ผู้ขอ"],
+"hi":["फ़ोटो चार्ट, हाई-रेज़ PNG, PDF, LUT और रंग डेटा","सेटिंग में खरीद और रीस्टोर गाइड के साथ AI Agents जोड़ा गया है। अनुरोध स्वीकार या अस्वीकार करने से पहले कैमरा और लुक देखें। स्वीकृति के बाद अनुरोधकर्ता को QR कोड PNG में मिलता है।"],
+"ar-SA":["بطاقات من الصور وPNG عالي الدقة وPDF وLUT وقيم الألوان","تتضمن الإعدادات دليل الشراء والاستعادة وقسم AI Agents. راجع الكاميرا والمظهر قبل قبول الطلب أو رفضه. بعد الموافقة يُرسل رمز QR بصيغة PNG إلى صاحب الطلب."]
+}

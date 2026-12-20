@@ -29,10 +29,20 @@ struct PatchChart: Identifiable, Hashable, Codable {
     var cardSize: [Double]? = nil
     /// For a tuned custom chart: the id of the built-in chart it was tuned from (shown nested under it).
     var baseID: String? = nil
+    /// A creative palette from a photograph. Optional for previously saved charts.
+    var photoLookFormat: PhotoLookFormat? = nil
+    // Original Rec.709 samples keep the LUT independent of the display layout.
+    var photoSamples: [Vec3]? = nil
+
+    var isPhotoLook: Bool {
+        photoLookFormat != nil ||
+        source == "사진에서 추출한 색 · 측정 기준 아님" ||
+        source == "Colors extracted from photo · not a measured reference"
+    }
 
     /// The chart turned 90° clockwise (how a landscape card looks when shot in portrait).
     var rotatedClockwise: PatchChart {
-        guard patches.count == rows * columns, layoutRects == nil else { return self }
+        guard !isPhotoLook, patches.count == rows * columns, layoutRects == nil else { return self }
         var out = self
         out.rows = columns
         out.columns = rows

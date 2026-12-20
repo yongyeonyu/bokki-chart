@@ -1,11 +1,15 @@
 import SwiftUI
+#if canImport(BOKKIBYOA)
+import BOKKIBYOA
+#endif
 
-struct HomeView: View {
-    @State private var store = CustomChartStore()
+struct LegacyHomeView: View {
+    @Environment(CustomChartStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
     @State private var presented: ChartItem?
     @State private var showCheck = false
     @State private var calibrating = false
-    @State private var showingReference = false
+    @State private var showingPhotoChartImport = false
     @State private var showingLooks = false
     @State private var showSettings = false
     @State private var showAgentSettings = false
@@ -136,12 +140,12 @@ struct HomeView: View {
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
 
-                        Button { showingReference = true } label: {
+                        Button { showingPhotoChartImport = true } label: {
                             Label {
-                                Text(tr("BOKKI Filter용 차트")).font(.subheadline.weight(.medium))
-                            } icon: { Image(systemName: "square.grid.3x2") }
+                                Text(tr("사진을 차트로 저장")).font(.subheadline.weight(.medium))
+                            } icon: { Image(systemName: "photo.on.rectangle.angled") }
                         }
-                        .accessibilityIdentifier("chartForBokkiFilterButton")
+                        .accessibilityIdentifier("photoToChartButton")
                     }
 
                     Section {
@@ -195,6 +199,7 @@ struct HomeView: View {
             .navigationTitle("BOKKI Chart")
             .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .automatic), prompt: tr("차트 검색"))
             .toolbar {
+                Button(tr("닫기")) { dismiss() }
                 Button { showSettings = true } label: { Image(systemName: "gearshape") }
                     .accessibilityIdentifier("chart.settings")
             }
@@ -213,12 +218,12 @@ struct HomeView: View {
         #endif
         .sheet(isPresented: $showCheck) { DisplayCheckView() }
         .fullScreenCover(isPresented: $calibrating) { CalibrationScreen().environment(store) }
-        .fullScreenCover(isPresented: $showingReference) { ReferenceChartScreen() }
+        .sheet(isPresented: $showingPhotoChartImport) { PhotoChartImportView().environment(store) }
         .fullScreenCover(isPresented: $showingLooks) { LookChartScreen() }
         .sheet(isPresented: $showSettings) { SettingsView() }
         #if canImport(BOKKIBYOA)
         .sheet(isPresented: $showAgentSettings) {
-            NavigationStack { ChartAgentView(login: nil) }
+            NavigationStack { ChartAgentView(login: nil, requestEntry: true) }
         }
         .onOpenURL { url in
             // This address only opens settings. It grants no connection or task approval.
@@ -259,7 +264,7 @@ struct HomeView: View {
     }
 }
 
-extension HomeView {
+extension LegacyHomeView {
     @ViewBuilder
     fileprivate func categoryChip(id: String?, title: String) -> some View {
         let selected = selectedCategoryID == id
@@ -340,6 +345,337 @@ struct ChartRow: View {
             PatchGridView(chart: ChartCatalog.cc24, space: space, aspect: .fill, surround: .black).allowsHitTesting(false)
         case let .pattern(kind):
             PatternView(kind: kind, space: space).allowsHitTesting(false)
+        }
+    }
+}
+
+import SwiftUI
+
+struct HomeView: View {
+    @Environment(\.scenePhase) private var scenePhase
+    #if canImport(BOKKIBYOA)
+    private let allowAgentRequests = true
+    @State private var surfacedAgentRequest: UUID?
+    #endif
+    @State private var store = CustomChartStore()
+    @AppStorage("chart.home.selection") private var selection = "one"
+    @AppStorage("chart.home.favorites") private var favorites = ""
+    @State private var category: String? = nil
+    @State private var search = ""
+    @State private var full: ChartItem?
+    @State private var looks = false
+    @State private var settings = false
+    private struct ShareSelection: Identifiable {
+        let id = UUID()
+        let items: [ChartItem]
+    }
+    @State private var pendingShare: ShareSelection?
+    @State private var purchase = ChartPurchase.shared
+    @State private var editing: PatchChart?
+    @State private var importingChart = false
+    @State private var shareError: String?
+    @State private var tab = 0
+    @State private var selectedIDs: Set<String> = []
+    @State private var selecting = false
+    @State private var photoCreate = false
+    @State private var pendingPhotoShare: [ChartItem] = []
+    @State private var lutChart: PatchChart?
+    @State private var tools = false
+    @State private var agentSettings = false
+
+    private var one: ChartItem {
+        ChartItem(id: "one", title: "BOKKI ONE CHART", subtitle: tr("룩 차트 촬영"), kind: .pattern(.hueWheel))
+    }
+    private var cats: [ChartCategory] { ChartCatalog.categories(custom: store.charts) }
+    private var all: [ChartItem] { [one] + cats.flatMap(\.items) }
+    private var current: ChartItem { all.first { $0.id == selection } ?? one }
+    private var fav: Set<String> { Set(favorites.split(separator: "|").map(String.init)) }
+    private func toggle(_ id: String) {
+        var next = fav
+        if next.contains(id) { next.remove(id) } else { next.insert(id) }
+        favorites = next.sorted().joined(separator: "|")
+    }
+    private var visible: [ChartItem] {
+        let list: [ChartItem]
+        if !search.isEmpty { list = all }
+        else if category == "favorites" { list = all.filter { fav.contains($0.id) } }
+        else if category == "bokki" { list = [one] + cats.filter { $0.id == "combo" }.flatMap(\.items) }
+        else if let category { list = cats.filter { $0.id == category }.flatMap(\.items) }
+        else { list = all }
+        return search.isEmpty ? list : list.filter { $0.title.localizedCaseInsensitiveContains(search) || $0.subtitle.localizedCaseInsensitiveContains(search) }
+    }
+    var body: some View {
+        TabView(selection: $tab) {
+            NavigationStack {
+                List {
+                    Section {
+                        Group {
+                            if current.id == "one" { Image("OneChart").resizable().scaledToFit() }
+                            else { ChartPreview(item: current).environment(store).frame(height: 160).background(.black) }
+                        }
+                        .accessibilityIdentifier("chart.preview")
+                        HStack {
+                            Button { toggle(current.id) } label: { Image(systemName: fav.contains(current.id) ? "star.fill" : "star") }
+                            Spacer()
+                            Button { open(current) } label: { Label(tr("전체 화면으로 열기"), systemImage: "arrow.up.left.and.arrow.down.right") }
+                            Spacer()
+                            Button { share([current]) } label: { Image(systemName: "square.and.arrow.up") }
+                                .accessibilityLabel(tr("보내기")).accessibilityIdentifier("home.send")
+                        }.buttonStyle(.borderless)
+                    } header: { Text(current.title) }
+                    Section {
+                        ScrollView(.horizontal) {
+                            HStack {
+                                chip(nil, tr("전체"))
+                                chip("favorites", tr("즐겨찾기"))
+                                chip("bokki", "BOKKI")
+                                ForEach(cats) { chip($0.id, $0.title) }
+                            }
+                        }.scrollIndicators(.hidden)
+                    }
+                    Section {
+                        ForEach(visible) { item in
+                            HStack {
+                                Button {
+                                    if selecting {
+                                        if selectedIDs.contains(item.id) { selectedIDs.remove(item.id) } else { selectedIDs.insert(item.id) }
+                                    } else { selection = item.id }
+                                } label: {
+                                    HStack {
+                                        if selecting { Image(systemName: selectedIDs.contains(item.id) ? "checkmark.circle.fill" : "circle") }
+                                        if item.id == "one" { Image("OneChart").resizable().scaledToFit().frame(width: 64, height: 42) }
+                                        if item.id == "one" {
+                                            VStack(alignment: .leading) { Text(item.title); Text(item.subtitle).font(.caption).foregroundStyle(.secondary) }
+                                        } else { ChartRow(item: item) }
+                                    }.frame(maxWidth: .infinity, alignment: .leading)
+                                }.buttonStyle(.plain)
+                                Button { share([item]) } label: { Image(systemName: "square.and.arrow.up") }.buttonStyle(.borderless)
+                            }
+                            .listRowBackground(current.id == item.id ? Color.accentColor.opacity(0.14) : nil)
+                        }
+                    }
+                }
+                .navigationTitle(purchase.unlocked ? "BOKKI Chart PRO" : "BOKKI Chart")
+                .searchable(text: $search, prompt: tr("이름 또는 용도 검색"))
+                .toolbar {
+                    ToolbarItemGroup(placement: .topBarLeading) {
+                        Button(selecting ? tr("완료") : tr("선택")) {
+                            selecting.toggle()
+                            if !selecting { selectedIDs.removeAll() }
+                        }
+                        if selecting {
+                            Button(tr("보내기")) { share(all.filter { selectedIDs.contains($0.id) }) }.disabled(selectedIDs.isEmpty)
+                        }
+                    }
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button { settings = true } label: { Image(systemName: "gearshape") }
+                            .accessibilityLabel(tr("설정")).accessibilityIdentifier("home.settings")
+                    }
+                }
+            }.tabItem { Label(tr("차트"), systemImage: "square.grid.2x2") }.tag(0)
+            NavigationStack {
+                List {
+                    Button { photoCreate = true } label: {
+                        ChartFeatureRow(icon: "photo.badge.plus", name: tr("사진으로 만들기"),
+                                        detail: tr("사진의 색을 ONE CHART 또는 클래식 24로 저장"), premium: true)
+                    }.buttonStyle(.plain)
+                    Button { editing = CustomChartEditor.blank() } label: { Label(tr("빈 커스텀 차트"), systemImage: "square.grid.3x3") }
+                    Button { importingChart = true } label: { Label(tr("파일 가져오기"), systemImage: "folder") }
+                    Button { tab = 0; selection = "one"; looks = true } label: { Label("BOKKI ONE CHART", systemImage: "viewfinder") }
+                    NavigationLink {
+                        StandardChartChoices(editing: $editing)
+                    } label: { Label(tr("표준 차트"), systemImage: "swatchpalette") }
+                }.navigationTitle(tr("만들기"))
+            }.tabItem { Label(tr("만들기"), systemImage: "plus.circle") }.tag(1)
+            NavigationStack {
+                List {
+                    if store.charts.isEmpty {
+                        ContentUnavailableView {
+                            Label(tr("저장된 차트가 없습니다"), systemImage: "square.stack.3d.up")
+                        } actions: {
+                            Button(tr("빈 커스텀 차트")) { editing = CustomChartEditor.blank() }.buttonStyle(.bordered)
+                            Button { photoCreate = true } label: {
+                                HStack { Text(tr("사진으로 만들기")); if !purchase.unlocked { ChartProBadge() } }
+                            }.buttonStyle(.borderless)
+                        }.listRowBackground(Color.clear)
+                    }
+                    ForEach(store.charts) { chart in
+                        let item = ChartItem(chart)
+                        VStack(alignment: .leading) {
+                            ChartRow(item: item)
+                            HStack {
+                                Button(tr("열기")) { open(item) }
+                                if chart.isPhotoLook {
+                                    Button { lutChart = chart } label: { HStack { Text("LUT"); if !purchase.unlocked { ChartProBadge() } } }
+                                } else {
+                                    Button(tr("편집")) { editing = chart }
+                                }
+                                Spacer()
+                                Button(tr("보내기")) { share([item]) }
+                            }.buttonStyle(.borderless)
+                        }
+                    }
+                }.navigationTitle(tr("내 작업"))
+            }.tabItem { Label(tr("내 작업"), systemImage: "folder") }.tag(2)
+            NavigationStack {
+                List {
+                    Button { tools = true } label: { Label(tr("기존 차트 도구"), systemImage: "square.grid.3x3") }
+                        .accessibilityIdentifier("home.legacy")
+                    NavigationLink { DisplayCheckView() } label: { Label(tr("디스플레이 점검"), systemImage: "display") }
+                    Button { settings = true } label: { Label(tr("설정"), systemImage: "gearshape") }
+                }.navigationTitle(tr("점검"))
+            }.tabItem { Label(tr("점검"), systemImage: "checklist") }.tag(3)
+        }
+        .fullScreenCover(isPresented: $tools) { LegacyHomeView().environment(store) }
+        #if canImport(BOKKIBYOA)
+        .onOpenURL { url in
+            if url.absoluteString == "bokki-byoa-chart://connect" { agentSettings = true }
+        }
+        .sheet(isPresented: $agentSettings) {
+            NavigationStack { ChartAgentView(login: nil, requestEntry: true) }
+        }
+        .task(id: scenePhase == .active && allowAgentRequests) {
+            guard scenePhase == .active, allowAgentRequests else { return }
+            // Home and the approval sheet take turns polling. Never poll over an editor.
+            for attempt in 0..<60 {
+                guard !Task.isCancelled, scenePhase == .active, allowAgentRequests else { return }
+                if attempt > 0 {
+                    try? await Task.sleep(for: .seconds(5))
+                    guard !Task.isCancelled, scenePhase == .active, allowAgentRequests else { return }
+                }
+                await surfaceAgentRequestIfReady()
+            }
+        }
+        #endif
+        .fullScreenCover(item: $full) { ChartScreen(item: $0).environment(store) }
+        .fullScreenCover(isPresented: $looks) { OneChartDisplay(item: one).environment(store) }
+        .sheet(isPresented: $settings) { SettingsView() }
+        .sheet(isPresented: $photoCreate, onDismiss: {
+            if !pendingPhotoShare.isEmpty {
+                share(pendingPhotoShare)
+                pendingPhotoShare = []
+            }
+        }) {
+            PhotoChartImportView { chart in
+                pendingPhotoShare = [ChartItem(chart)]
+            }.environment(store)
+        }
+        .sheet(item: $lutChart) { PhotoLookLUTView(chart: $0) }
+        .fileImporter(isPresented: $importingChart, allowedContentTypes: [.json, .commaSeparatedText, .plainText, .data]) { result in
+            do { try store.importFile(result.get()) }
+            catch { shareError = error.localizedDescription }
+        }
+        .sheet(item: $editing) { CustomChartEditor(chart: $0).environment(store) }
+        .task { await purchase.start() }
+        .sheet(item: $pendingShare) { selection in
+            ChartSendView(pendingShare: selection.items).environment(store)
+        }
+        .alert(tr("보내기 실패"), isPresented: Binding(get: { shareError != nil }, set: { if !$0 { shareError = nil } })) {
+            Button(tr("확인"), role: .cancel) {}
+        } message: { Text(shareError ?? "") }
+    }
+    #if canImport(BOKKIBYOA)
+    @MainActor private func surfaceAgentRequestIfReady() async {
+        guard scenePhase == .active, allowAgentRequests, tab == 0,
+              !agentSettings, !tools, full == nil, !looks, !settings,
+              !photoCreate, !importingChart, pendingShare == nil,
+              editing == nil, lutChart == nil,
+              let host = ChartDeviceAccount.host(),
+              let device = try? ChartDeviceAccount.load(for: host),
+              let data = UserDefaults.standard.data(forKey: "chart.offer." + device.id.uuidString),
+              let offer = try? JSONDecoder().decode(ChartOffer.self, from: data),
+              offer.proposal.command != surfacedAgentRequest else { return }
+        do {
+            guard let client = try await ChartLogin(connection: host, account: device.id).restored() else { return }
+            let jobs = try await client.inbox()
+            guard scenePhase == .active, tab == 0, !agentSettings, !tools,
+                  full == nil, !looks, !settings, !photoCreate,
+                  !importingChart, pendingShare == nil, editing == nil,
+                  lutChart == nil else { return }
+            if jobs.contains(where: {
+                $0.proposal == offer.proposal && ($0.phase == .accepted || $0.phase == .pending)
+            }) {
+                surfacedAgentRequest = offer.proposal.command
+                agentSettings = true
+            }
+        } catch {
+            // A failed read leaves the current home screen untouched.
+        }
+    }
+    #endif
+
+    private func chip(_ id: String?, _ title: String) -> some View {
+        Button { category = id } label: {
+            Text(title).font(.caption).padding(8)
+                .background(category == id ? Color.accentColor.opacity(0.25) : Color.secondary.opacity(0.1), in: Capsule())
+        }.buttonStyle(.plain)
+    }
+    private func open(_ item: ChartItem) {
+        if item.id == "one" { looks = true } else { full = item }
+    }
+    private func share(_ items: [ChartItem]) {
+        guard !items.isEmpty else { return }
+        pendingShare = ShareSelection(items: items)
+    }
+}
+
+private struct StandardChartChoices: View {
+    @Binding var editing: PatchChart?
+    var body: some View {
+        List(ChartCatalog.referenceIDs.compactMap { ChartCatalog.references[$0] }.map(ChartItem.init)) { item in
+            Button {
+                if case let .patches(chart) = item.kind { editing = chart }
+            } label: { ChartRow(item: item) }
+        }.navigationTitle(tr("표준 차트"))
+    }
+}
+
+private struct OneChartDisplay: View {
+    let item: ChartItem
+    @State private var sharing = false
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        ZStack {
+            GeometryReader { geometry in
+                Image("OneChart").resizable().scaledToFit()
+                    .frame(width: geometry.size.width, height: geometry.size.height)
+                    .position(x: geometry.size.width / 2, y: geometry.size.height / 2)
+            }
+            .background(Color.black)
+            .contentShape(Rectangle())
+            .onTapGesture { dismiss() }
+            .ignoresSafeArea()
+        }
+        .overlay(alignment: .topTrailing) {
+            HStack {
+                Button { sharing = true } label: { Image(systemName: "square.and.arrow.up") }
+                Button { dismiss() } label: { Image(systemName: "xmark.circle.fill") }
+            }.font(.title).foregroundStyle(.white).padding()
+        }
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 40).onEnded { value in
+                if value.translation.height > 120,
+                   abs(value.translation.width) < value.translation.height {
+                    dismiss()
+                }
+            }
+        )
+        .statusBarHidden().persistentSystemOverlays(.hidden)
+        .sheet(isPresented: $sharing) { ChartSendView(pendingShare: [item]) }
+    }
+}
+
+private struct ChartPreview: View {
+    let item: ChartItem
+    @AppStorage(SettingsKey.outputSpace) private var space: OutputSpace = .displayP3
+    var body: some View {
+        switch item.kind {
+        case let .patches(chart):
+            PatchGridView(chart: chart, space: space, aspect: .physical, surround: .black)
+        case let .pattern(kind):
+            PatternView(kind: kind, space: space)
+        case .slate:
+            SlateView(space: space, aspect: .physical, showControls: false, onSelect: { _ in })
         }
     }
 }

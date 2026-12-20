@@ -1,5 +1,7 @@
 # Chart에서 Filter·Editor·Encoder로 전달되는 정보 검사
 
+[페이즈 진행 상태·모델 배정·실행 규칙](../../docs/chart-phases.md)
+
 macOS 26 이상 Apple Silicon 개발용 검사다. 개인 사진이나 연결된 카메라는 사용하지 않는다. Chart iOS 앱은 이 도구 없이도 생성된 색상표와 미리보기만으로 빌드할 수 있다.
 
 ## 실행
@@ -27,25 +29,6 @@ python3 -Bu Tools/HandoffCheck/check.py \
 6. B 프레임을 포함한 별도 A6 M 8 원본에는 처리 표시를 추가하지 않는다. 디코딩 순서와 표시 순서가 실제로 다른지 확인하고, Editor의 전체 범위 복사와 Encoder 복사 후에도 Filter가 원래 QR을 읽는지 검사한다. 세 표본 모두 복사 직전과 직후의 패킷별 PTS·DTS·길이·SHA-256과 전체 파일 바이트를 비교한다.
 
 임시 파일은 실행 후 정리된다. 이 검사는 Filter의 실제 룩 렌더링이나 로그 변환, Photos를 통한 앱 간 전송, HDR 표시 품질을 판정하지 않는다. 실제 D-Log M과 Normal 짝 촬영 절차는 [BOKKI LOOK](../../docs/bokki-look.md)에 있다.
-
-## 2026-12-15 검증 기록
-
-Chart 1.1(6) 소스와 macOS용 CAM·Editor·Encoder 빌드 산출물, Filter의 판독 코드를 사용했다. Editor와 Encoder는 동일한 Debug 제품 폴더에서 가져왔다.
-
-| 검사 | 결과 |
-|---|---|
-| 영상 룩, 이전 ID, 기종별 LUT명 | 57종, 이전 ID 4개, 기종별 원본·짧은 이름과 다른 기종 거부 확인 |
-| 설정 문자열을 생성하고 수신 후 다시 생성 | 2,508개 일치 |
-| 압축된 Rome 영상의 QR 판독 | 두 기종 × 두 프로필 × 세 강도 모두 성공 |
-| CAM 재렌더용 촬영 정보 | 원본 전용 표시 제거, 선택한 도시와 강도 유지, 중복 촬영 정보 제외 |
-| 두 행렬의 단일 MOV 전달 | 각 단계에서 60프레임, 30000/1001 fps와 3개 색 태그 유지 |
-| Editor와 Encoder의 복사 | 세 표본에서 각각 60개 영상 패킷의 해시·PTS·DTS·길이와 두 단계의 파일 전체 바이트 일치 |
-| 저장본 재판독 | QR 처리와 렌즈 보정 표시 모두 유지, Filter 재인식 없음 |
-| B 프레임이 있는 미처리 원본 | 전체 복사 후 30000/1001 fps와 60개 패킷 유지, 각 단계에서 Action 6 M Rome 8 판독 |
-
-초기 합성본은 PNG의 sRGB 전달 함수가 남아 입력 검사에서 탈락했다. 명시적 색 변환을 거친 합성본에서 위 결과를 얻었다. 표식 준비 단계에는 B 프레임이 없는 입력과 AVAssetExportSession을 쓴다. FFmpeg의 `use_metadata_tags`로 대신 기록한 표본에서는 이 검사에 필요한 AVFoundation 표식 판독이 실패했다.
-
-BFRAMES1215에서 B 프레임이 있는 무표식 합성 MOV를 전체 범위로 잘라 내보내자 첫 59개 패킷까지 일치했으나 평균 FPS가 30000/1001에서 900000/31031로 바뀌었다. Editor가 변경 없는 단일 로컬 MOV를 공용 원본 복사 경로로 보내도록 고친 뒤 10시 10분 빌드 모듈로 재검사해 위 결과를 확인했다. 임의 구간을 자르거나 재인코딩할 때의 파일 동일성은 검사 대상이 아니다.
 
 ## MAX11 · 독립 iOS 시험 앱
 
@@ -77,3 +60,62 @@ python3 -B Tools/HandoffCheck/prepare_device.py "$work"
 표식과 Editor 복사본은 Mac에서 생성했다. 휴대폰에서는 공용 Encoder 코드로 다시 복사하고 Filter 코드로 읽었다. 이 시험은 영상 색을 재렌더링하지 않으므로 입력 변환의 색 정확도나 실제 앱 전환 성공을 의미하지 않는다.
 
 Normal 전용 검사는 기존 명령에 `--adaptive-only`를 추가한다. 적응형 QR v2 5종과 일반 v1 대조군을 포함한다.
+
+## 사진 룩 LUT 단독 검사
+
+외장 시험 폴더에 공백이 없는 이름으로 Chart가 내보낸 파일을 놓고 `python3 -B Tools/HandoffCheck/check_photo_cube.py /path/to/look.cube`를 실행한다. FFmpeg lut3d와 별도의 삼선형 보간으로 회색 256단계 및 RGB 조합 512개를 비교한다. 허용 차이는 8비트 채널당 1이다. 이 검사는 파일 해석과 렌더 일치를 확인한다. 사진의 미학적 유사도, 기종별 실제 발색과 편집기 호환성은 따로 평가한다.
+
+## OC-06 단독 합성 검사와 rc.7 QR 검사
+
+macOS에서 외장 작업 폴더를 지정하고 공용 빌드 잠금 아래 단일 작업으로 컴파일한다. 아래 명령은 저장소 루트 기준이다. P2의 사진 룩 PNG나 구버전 이미지를 세션 검사 뒤에 인수로 더 붙이면 모두 인식 거부를 확인한다.
+
+```sh
+set -eu
+: "${work:?외장 전용 시험 폴더를 지정하세요}"
+test -d "$work"
+export TMPDIR="$work"
+for name in OC06ImageCheck OC06SessionCheck; do
+  lockf -k -t 900 /tmp/bokki-build.lock swiftc -O -j 1 -module-cache-path "$work/modules" BOKKIColor/Calibration/OC06Calibration.swift BOKKIColor/Calibration/OC06Session.swift "Tools/HandoffCheck/$name.swift" -o "$work/$name"
+done
+"$work/OC06ImageCheck" docs/print/BOKKI-ONE-OC06-1920.png "$work/frames"
+"$work/OC06SessionCheck" docs/print/BOKKI-ONE-OC06-1920.png "$work" docs/print/BOKKI-ONE-OC04-1920.png docs/print/BOKKI-ONE-OC05-1920.png
+```
+
+QRDeliveryCheck.swift는 고정 SDK에서 macOS용으로 빌드한 BOKKIBYOA 모듈과 정적 라이브러리, Chart의 LookHandoff.swift를 함께 링크한다. 실행 파일 옆에 BOKKIColor/Resources/LookPalette.json을 복사한다. 두 기종과 두 모드의 합성 레시피를 PNG로 만들어 디코드한다. SDK의 qrDeliverySurvivesRestart 모의 전송 시험, 앱의 실제 서버 승인·다운로드 검증은 별도다.
+
+## P4 세 기기 상대 매칭 교차 검사
+
+먼저 OC06ImageCheck로 `$work/frames`에 PNG를 생성한다. OC06MultiImageCheck는 색이 치우친 tinted.png를 기준 기기, reference.png와 dim.png를 비교 기기로 가정한다. 기준 기기를 명목상 sRGB로 되돌리거나 P3의 독립 보정 결과를 재사용하면 이 시험의 목표와 달라진다. 세 파일을 각각 P3에서 다시 분석하고 차트에 없는 8가지 별도 색에 같은 기기별 왜곡을 적용해 전후 평균 ΔE2000을 비교한다.
+
+```sh
+set -eu
+: "${work:?외장 전용 시험 폴더를 지정하세요}"
+test -d "$work/frames"
+export TMPDIR="$work"
+lockf -k -t 900 /tmp/bokki-build.lock swiftc -O -j 1 -module-cache-path "$work/modules" BOKKIColor/Calibration/OC06Calibration.swift BOKKIColor/Calibration/OC06Session.swift BOKKIColor/Calibration/OC06MultiCamera.swift Tools/HandoffCheck/OC06MultiImageCheck.swift -o "$work/OC06MultiImageCheck"
+"$work/OC06MultiImageCheck" "$work/frames"
+```
+
+각 기기에서 같은 PNG 분석 결과를 세 번 입력하므로 이 검사는 실제 기기의 시간 안정성 시험을 대신하지 않는다. 로컬 시계 오프셋과 오차 상한도 합성값이다. 정책 수치를 실기기 기본값으로 사용하지 않는다.
+
+같은 환경에서 상태 전이와 적용 기록은 별도 검사한다. 이 검사는 PNG를 읽는 대신 합성 프레임·센서 시각·독립 장면 영역값을 직접 생성한다.
+
+```sh
+lockf -k -t 900 /tmp/bokki-build.lock swiftc -Onone -j 1 -module-cache-path "$work/modules" BOKKIColor/Calibration/OC06Calibration.swift BOKKIColor/Calibration/OC06Session.swift BOKKIColor/Calibration/OC06MultiCamera.swift Tools/HandoffCheck/OC06MultiCameraCheck.swift -o "$work/OC06MultiCameraCheck"
+"$work/OC06MultiCameraCheck"
+```
+
+### P5 기기별 인계 검사
+
+P3 합성 이미지가 있는 외장 볼륨에서 저장소 루트를 기준으로 실행한다. 승인·대상·구간·이력 충돌 및 재시작을 확인한다. 영상 경로는 [별도 절차](P5Media/README.md)를 따른다.
+
+```zsh
+set -e
+test -d "$CHART_WORK/P3Evidence"
+D="${CHART_WORK:?}/P5Review"
+mkdir -p "$D"
+export TMPDIR="$D"
+lockf -k -t 900 /tmp/bokki-build.lock swiftc -j 1 -D P5_PROFILE -module-cache-path "$D/modules" BOKKIColor/Calibration/OC06{Calibration,Session,MultiCamera,ProfileHandoff}.swift Tools/HandoffCheck/OC06{MultiImage,Profile}Check.swift -o "$D/check"
+"$D/check" "$CHART_WORK/P3Evidence" "$D/profile.json" > "$D/profile.log"
+cat "$D/profile.log"
+```

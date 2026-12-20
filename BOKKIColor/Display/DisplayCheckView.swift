@@ -202,9 +202,21 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section {
+                    NavigationLink { ChartProPage() } label: {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 5) {
+                                Text("BOKKI Chart").font(.headline)
+                                Text(ChartPurchase.shared.unlocked ? tr("이용 중") : tr("무료와 PRO 비교")).font(.subheadline).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            ChartProBadge(owned: ChartPurchase.shared.unlocked)
+                        }.padding(.vertical, 6)
+                    }
+                }
                 #if canImport(BOKKIBYOA)
                 Section {
-                    NavigationLink("AI Agents") { ChartAgentView(login: nil) }
+                    NavigationLink { ChartAgentView(login: nil) } label: { Label("AI Agents", systemImage: "sparkles") }
                         .accessibilityIdentifier("chart.agent.settings")
                 }
                 #endif

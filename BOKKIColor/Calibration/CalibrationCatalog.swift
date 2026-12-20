@@ -38,7 +38,7 @@ enum CalibrationCatalog {
         var out: [Entry] = []
         for category in ChartCatalog.categories(custom: custom) {
             for item in category.items {
-                guard case .patches(let chart) = item.kind, chart.layoutRects == nil,
+                guard case .patches(let chart) = item.kind, !chart.isPhotoLook, chart.layoutRects == nil,
                       chart.patches.count == chart.rows * chart.columns, seen.insert(chart.id).inserted else { continue }
                 let info = CalibrationChartInfo(id: chart.id, title: chart.title, category: category.id,
                                                 subtitle: chart.subtitle.isEmpty ? nil : chart.subtitle,

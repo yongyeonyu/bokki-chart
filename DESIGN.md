@@ -389,6 +389,7 @@ components:
 
 ---
 
+[페이즈 진행 상태·모델 배정·실행 규칙](docs/chart-phases.md)
 
 ## Overview
 

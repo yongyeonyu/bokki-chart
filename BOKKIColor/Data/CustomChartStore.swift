@@ -16,9 +16,10 @@ enum ImportError: LocalizedError {
 @Observable
 final class CustomChartStore {
     private(set) var charts: [PatchChart] = []
-    private let url = URL.documentsDirectory.appending(path: "custom_charts.json")
+    private let url: URL
 
-    init() {
+    init(url: URL = URL.documentsDirectory.appending(path: "custom_charts.json")) {
+        self.url = url
         if let data = try? Data(contentsOf: url), let saved = try? JSONDecoder().decode([PatchChart].self, from: data) {
             charts = saved
         }
@@ -27,6 +28,14 @@ final class CustomChartStore {
     func importFile(_ file: URL) throws {
         let scoped = file.startAccessingSecurityScopedResource()
         defer { if scoped { file.stopAccessingSecurityScopedResource() } }
+        if file.pathExtension.lowercased() == "json" {
+            guard var chart = try? JSONDecoder().decode(PatchChart.self, from: Data(contentsOf: file)),
+                  Self.validImportedChart(chart) else { throw ImportError.unreadable }
+            chart.id = "custom_\(UUID().uuidString)"
+            chart.baseID = nil
+            save(chart)
+            return
+        }
         guard let text = (try? String(contentsOf: file, encoding: .utf8)) ?? (try? String(contentsOf: file, encoding: .isoLatin1)) else {
             throw ImportError.unreadable
         }
@@ -34,6 +43,36 @@ final class CustomChartStore {
         guard let chart = Self.parse(text, title: title) else { throw ImportError.empty }
         charts.append(chart)
         save()
+    }
+
+    nonisolated static func validImportedChart(_ chart: PatchChart) -> Bool {
+        guard (1...100).contains(chart.rows), (1...100).contains(chart.columns),
+              (1...10_000).contains(chart.patches.count),
+              chart.physicalGap.isFinite, chart.physicalGap >= 0, chart.physicalGap <= 10,
+              chart.physicalBorder.isFinite, chart.physicalBorder >= 0, chart.physicalBorder <= 10,
+              chart.patchAspect.isFinite, (0.01...100).contains(chart.patchAspect) else { return false }
+        if let samples = chart.photoSamples {
+            guard chart.photoLookFormat == .one || chart.photoLookFormat == .classic,
+                  (1...32).contains(samples.count), samples.allSatisfy({ c in
+                      [c.x,c.y,c.z].allSatisfy { $0.isFinite && (0...1).contains($0) }
+                  }) else { return false }
+        }
+        if let format = chart.photoLookFormat, format != .legacy {
+            let expected = format == .one ? 37 : 24
+            guard chart.patches.count == expected, chart.patches.allSatisfy({ $0.reference == nil }),
+                  chart.layoutRects == nil, chart.cardSize == nil,
+                  chart.rows == (format == .one ? 1 : 4),
+                  chart.columns == (format == .one ? 37 : 6) else { return false }
+        }
+        if let rects = chart.layoutRects, let size = chart.cardSize {
+            guard size.count == 2, size.allSatisfy({ $0.isFinite && $0 > 0 }),
+                  rects.count == chart.patches.count else { return false }
+            return rects.allSatisfy { rect in
+                rect.count == 4 && rect.allSatisfy(\.isFinite) && rect[0] >= 0 && rect[1] >= 0 &&
+                rect[2] > 0 && rect[3] > 0 && rect[0] + rect[2] <= size[0] && rect[1] + rect[3] <= size[1]
+            }
+        }
+        return chart.layoutRects == nil && chart.cardSize == nil && chart.patches.count <= chart.rows * chart.columns
     }
 
     /// Adds a chart, or replaces the stored chart with the same id.

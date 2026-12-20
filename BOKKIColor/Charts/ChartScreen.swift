@@ -28,6 +28,7 @@ struct ChartScreen: View {
     @State private var hideTask: Task<Void, Never>?
     /// True while the display settings sheet is open; the controls stay up until it closes.
     @State private var settingsOpen = false
+    @State private var shareOpen = false
     @Environment(CustomChartStore.self) private var store
 
     private var originalChart: PatchChart? { if case let .patches(c) = item.kind { c } else { nil } }
@@ -41,7 +42,7 @@ struct ChartScreen: View {
             chartContent
                 // The slate keeps inside the safe area (rounded corners, camera housing, keyboard).
                 .ignoresSafeArea(item.kind == .slate ? SafeAreaRegions() : .all)
-                .onTapGesture { if showControls { hideNow() } else { reveal() } }
+                .onTapGesture { dismiss() }
             if showControls {
                 controls
                 if !lock.warnings.isEmpty { warningBadge }
@@ -67,6 +68,9 @@ struct ChartScreen: View {
         .onChange(of: selected) { _, new in if new == nil { reveal() } }
         .onChange(of: saving) { _, now in if !now { reveal() } }
         .onChange(of: settingsOpen) { _, open in if !open { reveal() } }
+        .sheet(isPresented: $shareOpen, onDismiss: { reveal() }) {
+            ChartSendView(pendingShare: [working.map(ChartItem.init) ?? item])
+        }
         .sheet(isPresented: $settingsOpen) { displaySettings }
         .sheet(item: $selected) { patch in
             detail(for: patch).presentationDetents([.medium, .large]).presentationBackground(Color(.systemBackground))
@@ -88,14 +92,16 @@ struct ChartScreen: View {
         switch item.kind {
         case let .patches(base):
             let chart = working ?? base
-            if sequence {
+            if chart.isPhotoLook {
+                PhotoLookPreview(chart: chart)
+            } else if sequence {
                 SequenceView(chart: chart, space: space, index: $seqIndex, paused: seqPaused, interval: interval)
             } else {
                 GeometryReader { geo in
                     let portrait = geo.size.height > geo.size.width
                     let shown = autoRotate && portrait && chart.isLandscape ? chart.rotatedClockwise : chart
-                    PatchGridView(chart: shown, space: space, aspect: aspect, surround: surround, showLabels: showLabels) { p in
-                        handleTap(p)
+                    PatchGridView(chart: shown, space: space, aspect: aspect, surround: surround, showLabels: showLabels) { _ in
+                        dismiss()
                     }
                 }
             }
@@ -170,7 +176,9 @@ struct ChartScreen: View {
         }
     }
 
-    private var isPatches: Bool { if case .patches = item.kind { true } else { false } }
+    private var isPatches: Bool {
+        if case let .patches(chart) = item.kind { !chart.isPhotoLook } else { false }
+    }
 
     private var controls: some View {
         VStack {
@@ -181,6 +189,7 @@ struct ChartScreen: View {
                     Text(String(format: tr("%@ · 밝기 %@"), space.title, lockBrightness ? tr("100% 고정") : tr("수동"))).font(.caption2).opacity(0.8)
                 }
                 Spacer()
+                Button { hideTask?.cancel(); shareOpen = true } label: { Image(systemName: "square.and.arrow.up") }
                 Button { hideTask?.cancel(); settingsOpen = true } label: { Image(systemName: "slider.horizontal.3") }
                 if isPatches {
                     Button { aspectRaw = (aspect == .physical ? AspectMode.fill : .physical).rawValue } label: {

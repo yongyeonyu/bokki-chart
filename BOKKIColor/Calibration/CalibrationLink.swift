@@ -405,7 +405,7 @@ final class CalibrationLink: NSObject {
             frame = CalibrationFrame(target: target, flat: Vec3(p3[0], p3[1], p3[2]), step: step)
             reply(CalibrationEnvelope(type: "shown", seq: seq, target: target, patches: []), seq: seq, to: peerID)
         case .chart(let id):
-            guard let base = chartLookup(id), base.patches.count == base.rows * base.columns, base.layoutRects == nil else {
+            guard let base = chartLookup(id), !base.isPhotoLook, base.patches.count == base.rows * base.columns, base.layoutRects == nil else {
                 send(CalibrationEnvelope(type: "error", seq: seq, message: "unknown chart \(id)"), to: peerID)
                 return
             }

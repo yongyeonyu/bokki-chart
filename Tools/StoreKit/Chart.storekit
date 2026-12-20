@@ -1,0 +1,16 @@
+{
+  "identifier": "B0CC1027",
+  "nonRenewingSubscriptions": [],
+  "products": [{
+    "displayPrice": "0.99",
+    "familyShareable": false,
+    "internalID": "B0CC102701",
+    "localizations": [{"displayName":"BOKKI Chart PRO","description":"Photo charts and advanced exports","locale":"en_US"}],
+    "productID": "com.bokki.checker.advanced",
+    "referenceName": "BOKKI Chart PRO",
+    "type": "NonConsumable"
+  }],
+  "settings": {"_locale":"en_US","_storefront":"USA","_storeKitErrors":[]},
+  "subscriptionGroups": [],
+  "version": {"major":3,"minor":0}
+}

@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>ChartHandoffGroup</key>
+	<string>$(AppIdentifierPrefix)com.bokki.byoa.chart.handoff</string>
 	<key>ChartBYOAHost</key>
 	<string>$(CHART_BYOA_HOST)</string>
 	<key>CFBundleLocalizations</key>

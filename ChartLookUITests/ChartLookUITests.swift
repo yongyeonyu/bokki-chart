@@ -18,6 +18,12 @@ final class ChartLookUITests: XCTestCase {
             app.launchArguments += ["-look.camera", "P3", "-look.log", "YES"]
         }
         app.launch()
+        let check = app.buttons[language == "ko" ? "점검" : "Check"].firstMatch
+        XCTAssertTrue(check.waitForExistence(timeout: 15))
+        check.tap()
+        let legacy = app.buttons["home.legacy"]
+        XCTAssertTrue(legacy.waitForExistence(timeout: 8))
+        legacy.tap()
         let start = app.buttons["look.start"]
         XCTAssertTrue(start.waitForExistence(timeout: 12))
         start.tap()
@@ -38,6 +44,28 @@ final class ChartLookUITests: XCTestCase {
         frame.name = name
         frame.lifetime = .keepAlways
         add(frame)
+        #endif
+    }
+
+    func testFirstSharePreservesSelection() throws {
+        #if targetEnvironment(simulator)
+        continueAfterFailure = false
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-chart.home.selection", "one"]
+        app.launch()
+        let send = app.buttons["home.send"]
+        XCTAssertTrue(send.waitForExistence(timeout: 15))
+        send.tap()
+        let size = app.staticTexts.matching(NSPredicate(format: "label CONTAINS '1280' AND label CONTAINS 'BOKKI ONE CHART'")).firstMatch
+        reveal(size)
+        capture("first-share")
+        let format = app.buttons["send.format.pdf"]
+        reveal(format)
+        format.tap()
+        let paper = app.descendants(matching: .any)["send.paper.one"].firstMatch
+        reveal(paper)
+        capture("print-preview")
+        #else
+        throw XCTSkip("Dedicated simulator only")
         #endif
     }
 
@@ -138,45 +166,30 @@ final class ChartLookUITests: XCTestCase {
 }
 
 extension ChartLookUITests {
-    func testLocalAgentConsent() throws {
+    func testAgentConnectionScreen() throws {
         #if targetEnvironment(simulator)
         continueAfterFailure = false
+        app.launchArguments = ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
         app.launch()
-        let settings = app.buttons["chart.settings"]
+        let settings = app.buttons["home.settings"]
         XCTAssertTrue(settings.waitForExistence(timeout: 15))
         settings.tap()
         let agents = app.buttons["chart.agent.settings"]
         XCTAssertTrue(agents.waitForExistence(timeout: 10))
         agents.tap()
-        XCTAssertTrue(app.buttons["BOKKI BYOA 열기"].waitForExistence(timeout: 12))
-        XCTAssertTrue(app.buttons["연결 상태 다시 확인"].exists)
-        XCTAssertTrue(app.switches["chart.agent.requests"].exists)
-        XCTAssertFalse(app.secureTextFields["agent.pin"].exists)
-        XCTAssertFalse(app.buttons["이 앱의 AI 연결 관리 맡기기"].exists)
-        let list = app.collectionViews["chart.agent.list"]
-        XCTAssertTrue(list.waitForExistence(timeout: 10))
-        func revealAction(_ element: XCUIElement) {
-            for _ in 0..<5 {
-                if element.waitForExistence(timeout: 1), element.isHittable { return }
-                list.swipeUp()
-            }
-            XCTAssertTrue(element.isHittable)
+        XCTAssertTrue(app.collectionViews["chart.agent.list"].waitForExistence(timeout: 10))
+        let connect = app.buttons["chart.agent.connect"]
+        if connect.exists {
+            XCTAssertEqual(connect.label, "AI Agents 연결")
+            XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "브라우저 또는 MCP")).firstMatch.exists)
+        } else {
+            XCTAssertTrue(app.staticTexts["1단계 · Chart 기기 연결을 승인하세요."].exists || app.buttons["BOKKI BYOA 열기"].exists)
         }
-        let preview = app.buttons["chart.agent.preview"]
-        revealAction(preview)
-        let qr = app.descendants(matching: .any)["chart.agent.qr"]
-        preview.tap()
-        XCTAssertFalse(qr.exists)
-        revealAction(app.buttons["chart.agent.reject"])
-        app.buttons["chart.agent.reject"].tap()
-        XCTAssertFalse(qr.exists)
-        revealAction(preview)
-        preview.tap()
-        revealAction(app.buttons["chart.agent.approve"])
-        app.buttons["chart.agent.approve"].tap()
-        revealAction(qr)
+        XCTAssertFalse(app.switches["chart.agent.requests"].exists)
+        XCTAssertFalse(app.descendants(matching: .any)["chart.agent.qr"].exists)
         #else
         throw XCTSkip("Dedicated simulator only")
         #endif
     }
+
 }

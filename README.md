@@ -1,5 +1,9 @@
 # BOKKI Chart
 
+[페이즈 진행 상태·모델 배정·실행 규칙](docs/chart-phases.md)
+
+[개발 범위와 차트 생성 및 출력 가격 정책](docs/chart-development.md)
+
 On-screen color charts for tuning camera color on iPhone and iPad.
 
 - Reference charts from published data: X-Rite ColorChecker Classic (before/after Nov 2014), 1976, 2005, BabelColor average, SG 140, TE226 V2 (45)
@@ -31,7 +35,7 @@ The [five-app handoff check](Tools/HandoffCheck/README.md) uses synthetic MOV fi
 
 ## Build
 
-For the agent-enabled iOS build, use [BYOA integration notes](docs/byoa.md). The separate `project-byoa.yml` pins the shared Swift SDK to rc.6; `project.yml` remains the standalone Chart build.
+For the submitted configuration, follow [release setup](Tools/Release/README.md). The public rc.7 configuration lacks the newer session APIs.
 
 The Xcode project is generated from `project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
@@ -50,11 +54,11 @@ Requires Xcode 16+ and iOS 17+. The `.xcodeproj` is not committed; regenerate it
 | `BOKKIColor/App` | App entry, `HomeView`, `ChartDesign.swift` (4 pt spacing, hairline cards, neutral ink accent tokens), `Localization.swift` (`tr()`) |
 | `BOKKIColor/Color` | Lab / XYZ / Bradford math, output spaces (Display P3, sRGB), per-patch value formatting, `ColorEdit.swift` (LCh, HSV, ΔE2000) |
 | `BOKKIColor/Data` | Chart models, catalog, generated charts (grays, CCT, hue wheel, skin ITA, ...), custom chart store |
-| `BOKKIColor/Charts` | Chart screen, patch grid, patterns, slate, per-patch detail, `PatchColorEditor` (color editor) |
+| `BOKKIColor/Charts` | Chart screen, patch grid, patterns, slate, per-patch detail, `PatchColorEditor` (color editor), and local photo-to-chart palette import |
 | `BOKKIColor/Display` | Pre-shoot display check, brightness lock, shoot-mode shortcuts |
 | `BOKKIColor/Calibration` | BOKKI CAM link (`_bokki-calib`, QR token pairing, CALIBV2 results), `CalibrationCatalog` (CALIB1102 chart catalog and custom grids), full-screen target, and `ReferenceChartScreen` (standalone BOKKI Filter reference chart) |
 | `BOKKIColor/Resources` | Chart datasets (JSON) and Shortcuts (`BOKKI Shoot Mode.bokkishortcut`, `BOKKI Shoot End.bokkishortcut`) |
-| `BOKKIColorTests` | Unit tests (`ColorMathTests.swift`, `ReferenceChartTests.swift`) |
+| `BOKKIColorTests` | Unit tests (`ColorMathTests.swift`, `ReferenceChartTests.swift`, `PhotoChartExtractorTests.swift`) |
 | `docs/calibration` | Protocol documents shared with BOKKI CAM (`CALIB1102-chart-catalog.md`) |
 
 `DESIGN.md` at the repo root is the visual reference for `ChartDesign.swift` (neutral ink palette, 4 pt grid, hairline borders).
@@ -93,7 +97,7 @@ Known gaps: the pairing token is advertised in discovery info and checked on the
 
 ## Release
 
-- Bundle `com.bokki.checker`, team `4FWG8XXYM7`. The TestFlight candidate in `project.yml` is 1.1.1 (7). See the [release checklist](docs/chart-release-check.md) for the tested scope and Filter compatibility.
+- Bundle `com.bokki.checker`. [심사와 재개 절차](docs/release-check.md) · [남은 작업](docs/chart-phases.md)
 - For local IPA preparation, use `xcodebuild -exportArchive` with a local, untracked `ExportOptions.plist`. Set `method = app-store-connect`, `destination = export`, and `manageAppVersionAndBuildNumber = false`. Check the exported version and signature before separately authorizing an upload.
 - The site lives in the `bokkiyaw` Cloudflare Pages project: `bokkiyaw.com/products/chart/`, `/support/chart/`, `/privacy/chart/` (old `/checker/` URLs redirect). Support mail: support@bokkiyaw.com.
 - App Privacy answers are set in the App Store Connect web UI only.
