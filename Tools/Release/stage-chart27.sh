@@ -8,7 +8,9 @@ pin=${2:-/Volumes/BYOAChartTest/Chart27Pin/Chart27.bundle}
 revision=b9303c909818f1d1e718a336afd98b9ba2338c7c
 [[ "$volume" == /Volumes/* && -d "$volume" && "$(stat -f %d "$volume")" != "$(stat -f %d /)" ]] || exit 2
 [[ "$(shasum -a 256 "$pin" | cut -d' ' -f1)" == df21a749cea1ac41e8d80da176016fb80025c83671afecb3c9177f81ce0e369f ]] || exit 3
-work=$(mktemp -d "$volume/Chart28.XXXXXX")
+build=$(awk '/CURRENT_PROJECT_VERSION:/ {gsub(/"/,"",$2); print $2; exit}' "$root/project.yml")
+[[ "$build" =~ ^[0-9]+$ ]] || exit 4
+work=$(mktemp -d "$volume/Chart${build}.XXXXXX")
 mkdir "$work/tmp" "$work/Chart" "$work/Chart/Tools"
 export TMPDIR="$work/tmp"
 git clone -q --no-checkout "$pin" "$work/BOKKIBYOA"
@@ -24,7 +26,6 @@ packages:
     path: ../BOKKIBYOA
 settings:
   base:
-    CURRENT_PROJECT_VERSION: "28"
     SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) CHART_RECONNECT CHART_SESSION_DEADLINE"
 targets:
   BOKKIColor:
@@ -38,7 +39,7 @@ targets:
       - package: BOKKIBYOA
 YAML
 xcodegen generate --spec project-local.yml
-for flag in CHART_RECONNECT CHART_SESSION_DEADLINE 'CURRENT_PROJECT_VERSION = 28;' 'CHART_BYOA_HOST = "bokki-byoa.axony99.workers.dev";'; do
+for flag in CHART_RECONNECT CHART_SESSION_DEADLINE "CURRENT_PROJECT_VERSION = $build;" 'CHART_BYOA_HOST = "bokki-byoa.axony99.workers.dev";'; do
     grep -Fq "$flag" BOKKIColor.xcodeproj/project.pbxproj
 done
 echo "$work"

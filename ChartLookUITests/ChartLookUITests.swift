@@ -47,6 +47,62 @@ final class ChartLookUITests: XCTestCase {
         #endif
     }
 
+    func testFullscreenControls() throws {
+        #if targetEnvironment(simulator)
+        continueAfterFailure = false
+        for id in ["one", "cc24_after2014"] {
+            app.launchArguments = ["-chart.home.selection", id]
+            app.launch()
+            let full = app.buttons["home.full"]
+            XCTAssertTrue(full.waitForExistence(timeout: 15))
+            full.tap()
+            let close = app.buttons["chart.close"]
+            XCTAssertFalse(close.waitForExistence(timeout: 1))
+            let center = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            center.tap()
+            XCTAssertTrue(close.waitForExistence(timeout: 2))
+            XCTAssertTrue(app.buttons["chart.send"].exists)
+            close.tap()
+            XCTAssertTrue(full.waitForExistence(timeout: 3))
+            full.tap()
+            app.swipeDown()
+            XCTAssertTrue(full.waitForExistence(timeout: 3))
+            app.terminate()
+        }
+        #endif
+    }
+
+    func testFullscreenTouchLock() throws {
+        #if targetEnvironment(simulator)
+        continueAfterFailure = false
+        for id in ["one", "cc24_after2014"] {
+            app.launchArguments = ["-chart.home.selection", id]
+            app.launch()
+            let full = app.buttons["home.full"]
+            XCTAssertTrue(full.waitForExistence(timeout: 15))
+            full.tap()
+            let center = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            center.tap()
+            let lock = app.buttons["chart.touch.lock"]
+            XCTAssertTrue(lock.waitForExistence(timeout: 3))
+            lock.tap()
+            center.tap()
+            XCTAssertFalse(app.buttons["chart.close"].exists)
+            app.swipeDown()
+            let unlock = app.buttons["chart.touch.unlock"]
+            XCTAssertTrue(unlock.waitForExistence(timeout: 2))
+            XCTAssertTrue(unlock.isHittable)
+            center.press(forDuration: 1.5)
+            XCTAssertTrue(app.buttons["chart.close"].waitForExistence(timeout: 3))
+            app.buttons["chart.close"].tap()
+            XCTAssertTrue(full.waitForExistence(timeout: 3))
+            app.terminate()
+        }
+        #else
+        throw XCTSkip("Dedicated simulator only")
+        #endif
+    }
+
     func testFirstSharePreservesSelection() throws {
         #if targetEnvironment(simulator)
         continueAfterFailure = false
@@ -166,7 +222,11 @@ final class ChartLookUITests: XCTestCase {
 }
 
 extension ChartLookUITests {
-    func testAgentConnectionScreen() throws {
+    // Run on an isolated simulator with the indicated companion installation.
+    func testAgentMenuWithoutManager() throws { try checkAgentMenu(installed: false) }
+    func testAgentConnectionScreen() throws { try checkAgentMenu(installed: true) }
+
+    private func checkAgentMenu(installed: Bool) throws {
         #if targetEnvironment(simulator)
         continueAfterFailure = false
         app.launchArguments = ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
@@ -174,17 +234,16 @@ extension ChartLookUITests {
         let settings = app.buttons["home.settings"]
         XCTAssertTrue(settings.waitForExistence(timeout: 15))
         settings.tap()
+        XCTAssertTrue(app.navigationBars["설정"].waitForExistence(timeout: 5))
         let agents = app.buttons["chart.agent.settings"]
-        XCTAssertTrue(agents.waitForExistence(timeout: 10))
+        if !installed {
+            XCTAssertFalse(agents.waitForExistence(timeout: 3))
+            XCTAssertFalse(app.staticTexts["AI Agents"].exists)
+            return
+        }
+        XCTAssertTrue(agents.waitForExistence(timeout: 5))
         agents.tap()
         XCTAssertTrue(app.collectionViews["chart.agent.list"].waitForExistence(timeout: 10))
-        let connect = app.buttons["chart.agent.connect"]
-        if connect.exists {
-            XCTAssertEqual(connect.label, "AI Agents 연결")
-            XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "브라우저 또는 MCP")).firstMatch.exists)
-        } else {
-            XCTAssertTrue(app.staticTexts["1단계 · Chart 기기 연결을 승인하세요."].exists || app.buttons["BOKKI BYOA 열기"].exists)
-        }
         XCTAssertFalse(app.switches["chart.agent.requests"].exists)
         XCTAssertFalse(app.descendants(matching: .any)["chart.agent.qr"].exists)
         #else

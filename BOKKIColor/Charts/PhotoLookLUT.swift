@@ -1,7 +1,7 @@
 import Foundation
 import CryptoKit
 
-struct PhotoLookCube {
+struct PhotoLookCube: Hashable {
     let side: Int
     let values: [Vec3]
 
@@ -90,16 +90,16 @@ struct PhotoLookCube {
 }
 
 enum PhotoLookInput: String, CaseIterable, Identifiable {
-    case rec709, pocket, action
+    case rec709, sRGB, pocket, action
     var id: Self { self }
     var camera: Osmo? {
         switch self {
-        case .rec709: nil
+        case .rec709, .sRGB: nil
         case .pocket: .pocket
         case .action: .action
         }
     }
-    var title: String { camera.map { $0.name + " · D-Log M" } ?? "Rec.709 / SDR" }
+    var title: String { self == .sRGB ? "sRGB · BOKKI Filter" : camera.map { $0.name + " · D-Log M" } ?? "Rec.709 / SDR" }
 }
 
 struct PhotoLookConversion {
@@ -127,9 +127,17 @@ struct PhotoLookLUT {
     let middleTint: Vec3
     let highlightTint: Vec3
     let contrast: Double
+    let brightness: Double
+    let saturation: Double
+    let tintStrength: Double
+    private let grade: PhotoHueGrade?
+    private let stored: StoredPhotoCube?
+    private let amount: Double
 
     init?(chart: PatchChart) {
         guard chart.isPhotoLook, !chart.patches.isEmpty else { return nil }
+        stored = chart.storedCube
+        amount = chart.photoLookAmount ?? 1
         // The five illustrative rings are derived tones, not photo observations.
         let patches = chart.photoLookFormat == .one ? Array(chart.patches.prefix(32)) : chart.patches
         let colors = chart.photoSamples ?? patches.map { $0.spec.encoded(in: .rec709) }
@@ -151,10 +159,17 @@ struct PhotoLookLUT {
         middleTint = tint(near: 0.50)
         highlightTint = tint(near: 0.83)
         let levels = colors.map(PhotoLookChart.luma)
+        grade = chart.photoLookVersion == 3 ? PhotoHueGrade(colors: colors, amount: chart.photoLookAmount ?? 1) : nil
+        let adaptive = chart.photoLookVersion == 2 || grade != nil
+        let chroma = colors.reduce(0.0) { $0 + $1.max() - $1.min() } / Double(colors.count)
+        brightness = adaptive ? (PhotoLookChart.luma(mean) - 0.5) * 0.48 : 0
+        saturation = adaptive ? min(1.2, 0.62 + 1.7 * chroma) : 1
+        tintStrength = adaptive ? 0.52 : 0.20
         contrast = 0.85 + 0.2 * ((levels.max() ?? 0) - (levels.min() ?? 0))
     }
 
     func look(_ input: Vec3) -> Vec3 {
+        if let stored { return stored.render(input, amount: amount) }
         // A mild global creative mapping. It preserves tonal order and applies
         // a photograph-derived cast; there is no measured camera transform.
         let tone = (input - Vec3(repeating: 0.5)) * contrast + Vec3(repeating: 0.5)
@@ -164,7 +179,12 @@ struct PhotoLookLUT {
         let from = position < 0.5 ? shadowTint : middleTint
         let to = position < 0.5 ? middleTint : highlightTint
         let tint = from * (1 - weight) + to * weight
-        let result = tone + tint * 0.20
+        if let grade {
+            return grade.apply(input, tone: PhotoLookChart.luma(tone), cast: tint * tintStrength)
+        }
+        let chroma = input - Vec3(repeating: position)
+        let adjustment = chroma * ((saturation - 1) * contrast) + Vec3(repeating: brightness)
+        let result = tone + adjustment + tint * tintStrength
         return result.clamped(lowerBound: .zero, upperBound: Vec3(repeating: 1))
     }
 
@@ -172,17 +192,25 @@ struct PhotoLookLUT {
         guard unlocked else { throw CocoaError(.fileWriteNoPermission) }
         guard confirmed, source?.camera == input.camera else { throw PhotoLookCube.Invalid.profile }
         if input.camera != nil && source == nil { throw PhotoLookCube.Invalid.profile }
-        let side = source.map { max(33, $0.cube.side) } ?? 33
-        let transform: (Vec3) -> Vec3 = { color in look(source?.cube.sample(color) ?? color) }
-        let cube = PhotoLookCube.build(side: side, transform: transform)
+        let profile: StoredPhotoCube.Profile = input == .sRGB ? .sRGB : .rec709
+        let native = source == nil && stored?.profile == profile && amount == 1 ? stored?.cube : nil
+        let side = native?.side ?? max(33, source?.cube.side ?? 0, stored?.cube.side ?? 0)
+        let transform: (Vec3) -> Vec3 = { color in
+            if let native { return native.sample(color) }
+            if input == .sRGB {
+                return StoredPhotoCube.convert(look(StoredPhotoCube.convert(color, to: .rec709)), to: .sRGB)
+            }
+            return look(source?.cube.sample(color) ?? color)
+        }
+        let cube = native ?? PhotoLookCube.build(side: side, transform: transform)
         var metadata = [
             "BOKKI Photo Look v1",
-            "Purpose: photoPaletteSuggestion / creative palette",
+            "Purpose: creative look / " + (stored.map { $0.paired ? "photo pair" : "imported cube" } ?? "photo estimate"),
             "Input: \(input.title) / normalized full-range code values",
-            "Output: Rec.709 primaries / BT.709 transfer / normalized full range",
+            "Output: " + profile.label + " / normalized full range",
             "Grid: \(side) / RGB red fastest",
             "Log conversion embedded: \(source == nil ? "no" : "yes")",
-            "Order: \(source == nil ? "Rec.709 input -> creative look" : "camera D-Log M -> imported Rec.709 conversion -> creative look")",
+            "Order: \(source == nil ? profile.label + " input -> creative look" : "camera D-Log M -> imported Rec.709 conversion -> creative look")",
             "Pixel application: file only; not applied to media"
         ]
         if let source {

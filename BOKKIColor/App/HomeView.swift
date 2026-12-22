@@ -378,6 +378,7 @@ struct HomeView: View {
     @State private var selectedIDs: Set<String> = []
     @State private var selecting = false
     @State private var photoCreate = false
+    @State private var cubeMode: CubeMode?
     @State private var pendingPhotoShare: [ChartItem] = []
     @State private var lutChart: PatchChart?
     @State private var tools = false
@@ -418,6 +419,7 @@ struct HomeView: View {
                             Button { toggle(current.id) } label: { Image(systemName: fav.contains(current.id) ? "star.fill" : "star") }
                             Spacer()
                             Button { open(current) } label: { Label(tr("전체 화면으로 열기"), systemImage: "arrow.up.left.and.arrow.down.right") }
+                                .accessibilityIdentifier("home.full")
                             Spacer()
                             Button { share([current]) } label: { Image(systemName: "square.and.arrow.up") }
                                 .accessibilityLabel(tr("보내기")).accessibilityIdentifier("home.send")
@@ -478,6 +480,14 @@ struct HomeView: View {
                     Button { photoCreate = true } label: {
                         ChartFeatureRow(icon: "photo.badge.plus", name: tr("사진으로 만들기"),
                                         detail: tr("사진의 색을 ONE CHART 또는 클래식 24로 저장"), premium: true)
+                    }.buttonStyle(.plain)
+                    Button { cubeMode = .pair } label: {
+                        ChartFeatureRow(icon: "rectangle.on.rectangle", name: CubeMode.pair.title,
+                                        detail: tr("같은 사진의 보정 전후를 비교해 색 변환 추정"), premium: true)
+                    }.buttonStyle(.plain)
+                    Button { cubeMode = .file } label: {
+                        ChartFeatureRow(icon: "cube", name: CubeMode.file.title,
+                                        detail: tr("기존 .cube를 ONE CHART 또는 Classic 24로 보기"), premium: true)
                     }.buttonStyle(.plain)
                     Button { editing = CustomChartEditor.blank() } label: { Label(tr("빈 커스텀 차트"), systemImage: "square.grid.3x3") }
                     Button { importingChart = true } label: { Label(tr("파일 가져오기"), systemImage: "folder") }
@@ -550,6 +560,7 @@ struct HomeView: View {
         .fullScreenCover(item: $full) { ChartScreen(item: $0).environment(store) }
         .fullScreenCover(isPresented: $looks) { OneChartDisplay(item: one).environment(store) }
         .sheet(isPresented: $settings) { SettingsView() }
+        .sheet(item: $cubeMode) { CubeStudio(mode: $0).environment(store) }
         .sheet(isPresented: $photoCreate, onDismiss: {
             if !pendingPhotoShare.isEmpty {
                 share(pendingPhotoShare)
@@ -578,7 +589,7 @@ struct HomeView: View {
     @MainActor private func surfaceAgentRequestIfReady() async {
         guard scenePhase == .active, allowAgentRequests, tab == 0,
               !agentSettings, !tools, full == nil, !looks, !settings,
-              !photoCreate, !importingChart, pendingShare == nil,
+              !photoCreate, cubeMode == nil, !importingChart, pendingShare == nil,
               editing == nil, lutChart == nil,
               let host = ChartDeviceAccount.host(),
               let device = try? ChartDeviceAccount.load(for: host),
@@ -589,7 +600,7 @@ struct HomeView: View {
             guard let client = try await ChartLogin(connection: host, account: device.id).restored() else { return }
             let jobs = try await client.inbox()
             guard scenePhase == .active, tab == 0, !agentSettings, !tools,
-                  full == nil, !looks, !settings, !photoCreate,
+                  full == nil, !looks, !settings, !photoCreate, cubeMode == nil,
                   !importingChart, pendingShare == nil, editing == nil,
                   lutChart == nil else { return }
             if jobs.contains(where: {
@@ -633,6 +644,8 @@ private struct StandardChartChoices: View {
 private struct OneChartDisplay: View {
     let item: ChartItem
     @State private var sharing = false
+    @State private var showControls = false
+    @State private var touchLocked = false
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         ZStack {
@@ -643,18 +656,31 @@ private struct OneChartDisplay: View {
             }
             .background(Color.black)
             .contentShape(Rectangle())
-            .onTapGesture { dismiss() }
+            .onTapGesture { if !touchLocked { showControls.toggle() } }
             .ignoresSafeArea()
         }
         .overlay(alignment: .topTrailing) {
-            HStack {
-                Button { sharing = true } label: { Image(systemName: "square.and.arrow.up") }
-                Button { dismiss() } label: { Image(systemName: "xmark.circle.fill") }
-            }.font(.title).foregroundStyle(.white).padding()
+            if touchLocked {
+                TouchUnlockControl { touchLocked = false; showControls = true }
+            } else if showControls {
+                HStack(spacing: 12) {
+                    Button { touchLocked = true; showControls = false } label: { Image(systemName: "lock.open") }
+                        .accessibilityLabel(tr("터치 잠금")).accessibilityIdentifier("chart.touch.lock")
+                    Button { sharing = true } label: { Image(systemName: "square.and.arrow.up") }
+                        .accessibilityLabel(tr("보내기")).accessibilityIdentifier("chart.send")
+                    Button { dismiss() } label: { Image(systemName: "xmark.circle.fill") }
+                        .accessibilityLabel(tr("닫기")).accessibilityIdentifier("chart.close")
+                }.font(.title).foregroundStyle(.white).padding()
+            }
+        }
+        .task(id: showControls) {
+            guard showControls else { return }
+            try? await Task.sleep(for: .seconds(2.5))
+            if !Task.isCancelled { showControls = false }
         }
         .simultaneousGesture(
             DragGesture(minimumDistance: 40).onEnded { value in
-                if value.translation.height > 120,
+                if !touchLocked, value.translation.height > 120,
                    abs(value.translation.width) < value.translation.height {
                     dismiss()
                 }

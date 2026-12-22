@@ -51,6 +51,13 @@ final class CustomChartStore {
               chart.physicalGap.isFinite, chart.physicalGap >= 0, chart.physicalGap <= 10,
               chart.physicalBorder.isFinite, chart.physicalBorder >= 0, chart.physicalBorder <= 10,
               chart.patchAspect.isFinite, (0.01...100).contains(chart.patchAspect) else { return false }
+        if chart.storedCube != nil {
+            guard chart.photoLookFormat == .one || chart.photoLookFormat == .classic,
+                  chart.photoSamples == nil, chart.photoLookVersion == nil else { return false }
+        }
+        if let amount = chart.photoLookAmount {
+            guard amount.isFinite, (0...1).contains(amount) else { return false }
+        }
         if let samples = chart.photoSamples {
             guard chart.photoLookFormat == .one || chart.photoLookFormat == .classic,
                   (1...32).contains(samples.count), samples.allSatisfy({ c in
@@ -79,6 +86,13 @@ final class CustomChartStore {
     func save(_ chart: PatchChart) {
         if let i = charts.firstIndex(where: { $0.id == chart.id }) { charts[i] = chart } else { charts.append(chart) }
         save()
+    }
+
+    func saveCubeChart(_ chart: PatchChart) throws {
+        guard Self.validImportedChart(chart), chart.storedCube != nil else { throw ImportError.unreadable }
+        let updated = charts + [chart]
+        try JSONEncoder().encode(updated).write(to: url, options: .atomic)
+        charts = updated
     }
 
     func remove(id: String) {

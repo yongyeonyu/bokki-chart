@@ -192,6 +192,14 @@ struct DisplayCheckView: View {
 }
 
 struct SettingsView: View {
+    #if canImport(BOKKIBYOA)
+    @Environment(\.scenePhase) private var settingsPhase
+    @State private var canOpenManager = false
+
+    private func refreshManagerAvailability() {
+        canOpenManager = URL(string: "bokkibyoa://").map { UIApplication.shared.canOpenURL($0) } ?? false
+    }
+    #endif
     @Environment(\.dismiss) private var dismiss
     @AppStorage(SettingsKey.outputSpace) private var space: OutputSpace = .displayP3
     @AppStorage(SettingsKey.aspect) private var aspectRaw = AspectMode.physical.rawValue
@@ -215,9 +223,11 @@ struct SettingsView: View {
                     }
                 }
                 #if canImport(BOKKIBYOA)
-                Section {
-                    NavigationLink { ChartAgentView(login: nil) } label: { Label("AI Agents", systemImage: "sparkles") }
-                        .accessibilityIdentifier("chart.agent.settings")
+                if canOpenManager {
+                    Section {
+                        NavigationLink { ChartAgentView(login: nil) } label: { Label("AI Agents", systemImage: "sparkles") }
+                            .accessibilityIdentifier("chart.agent.settings")
+                    }
                 }
                 #endif
                 Section {
@@ -236,6 +246,12 @@ struct SettingsView: View {
                     Toggle(tr("세로 화면에서 가로형 체커 90° 회전"), isOn: $autoRotate)
                 }
             }
+            #if canImport(BOKKIBYOA)
+            .onAppear { refreshManagerAvailability() }
+            .onChange(of: settingsPhase) { _, phase in
+                if phase == .active { refreshManagerAvailability() }
+            }
+            #endif
             .navigationTitle(tr("설정"))
             .toolbar { Button(tr("완료")) { dismiss() } }
         }

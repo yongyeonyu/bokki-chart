@@ -1,5 +1,7 @@
 # P6a QR delivery check
 
+[빌드 34 재현](../Release/README.md) · 구형 SDK와 고정 경로를 사용하는 검사는 해당 버전의 호환성 확인용이다. 현재 배포판 검증에는 SDK 1.0.0을 사용한다.
+
 Run `Tools/P6Delivery/run.sh` from Chart on the Mac with the Chart external
 volume mounted and the verified rc.7 checkout in `ChartRC7/packages/checkouts`.
 The script archives SDK commit `4229d659292ce392049a3f49a42573ce78a47891` into

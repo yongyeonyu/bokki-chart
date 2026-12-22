@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Full-screen chart presenter. Controls and overlays show on tap and hide 1 s later.
+/// Full-screen chart presenter. Controls and overlays show on tap and hide 2.5 s later.
 /// Tapping a patch while they are visible opens its values.
 struct ChartScreen: View {
     let item: ChartItem
@@ -13,7 +13,8 @@ struct ChartScreen: View {
     @AppStorage(SettingsKey.autoRotate) private var autoRotate = true
 
     @State private var lock = DisplayLock()
-    @State private var showControls = true
+    @State private var showControls = false
+    @State private var touchLocked = false
     @State private var showLabels = false
     @State private var selected: Patch?
     @State private var sequence = false
@@ -42,8 +43,11 @@ struct ChartScreen: View {
             chartContent
                 // The slate keeps inside the safe area (rounded corners, camera housing, keyboard).
                 .ignoresSafeArea(item.kind == .slate ? SafeAreaRegions() : .all)
-                .onTapGesture { dismiss() }
-            if showControls {
+                .contentShape(Rectangle())
+                .onTapGesture { handleTap(nil) }
+            if touchLocked {
+                TouchUnlockControl { touchLocked = false; reveal() }
+            } else if showControls {
                 controls
                 if !lock.warnings.isEmpty { warningBadge }
             }
@@ -51,7 +55,7 @@ struct ChartScreen: View {
         .simultaneousGesture(
             // Swipe down to close; a mostly vertical drag of at least 120 pt.
             DragGesture(minimumDistance: 40).onEnded { v in
-                if v.translation.height > 120, abs(v.translation.width) < v.translation.height { dismiss() }
+                if !touchLocked, v.translation.height > 120, abs(v.translation.width) < v.translation.height { dismiss() }
             }
         )
         .statusBarHidden()
@@ -59,7 +63,7 @@ struct ChartScreen: View {
         .onAppear {
             if working == nil { working = originalChart }
             lock.start(lockBrightness: lockBrightness)
-            reveal()
+            hideNow()
         }
         .onDisappear {
             hideTask?.cancel()
@@ -100,8 +104,8 @@ struct ChartScreen: View {
                 GeometryReader { geo in
                     let portrait = geo.size.height > geo.size.width
                     let shown = autoRotate && portrait && chart.isLandscape ? chart.rotatedClockwise : chart
-                    PatchGridView(chart: shown, space: space, aspect: aspect, surround: surround, showLabels: showLabels) { _ in
-                        dismiss()
+                    PatchGridView(chart: shown, space: space, aspect: aspect, surround: surround, showLabels: showLabels) { patch in
+                        handleTap(patch)
                     }
                 }
             }
@@ -164,6 +168,7 @@ struct ChartScreen: View {
     }
 
     private func handleTap(_ patch: Patch?) {
+        guard !touchLocked else { return }
         guard let patch else {
             if showControls { hideNow() } else { reveal() }
             return
@@ -184,12 +189,16 @@ struct ChartScreen: View {
         VStack {
             HStack(spacing: ChartDesign.Space.sm) {
                 Button { dismiss() } label: { Image(systemName: "xmark") }
+                    .accessibilityLabel(tr("닫기")).accessibilityIdentifier("chart.close")
                 VStack(alignment: .leading, spacing: 0) {
                     Text(item.title).font(.subheadline.bold()).lineLimit(1)
                     Text(String(format: tr("%@ · 밝기 %@"), space.title, lockBrightness ? tr("100% 고정") : tr("수동"))).font(.caption2).opacity(0.8)
                 }
                 Spacer()
+                Button { touchLocked = true; hideNow() } label: { Image(systemName: "lock.open") }
+                    .accessibilityLabel(tr("터치 잠금")).accessibilityIdentifier("chart.touch.lock")
                 Button { hideTask?.cancel(); shareOpen = true } label: { Image(systemName: "square.and.arrow.up") }
+                    .accessibilityLabel(tr("보내기")).accessibilityIdentifier("chart.send")
                 Button { hideTask?.cancel(); settingsOpen = true } label: { Image(systemName: "slider.horizontal.3") }
                 if isPatches {
                     Button { aspectRaw = (aspect == .physical ? AspectMode.fill : .physical).rawValue } label: {
@@ -358,5 +367,40 @@ struct Fiducial: View {
             Rectangle().fill(Color.black).padding(8)
             Circle().fill(Color.white).padding(14)
         }
+    }
+}
+
+
+/// Transparent hold surface. The initial hint disappears to keep captures unobstructed.
+struct TouchUnlockControl: View {
+    let unlock: () -> Void
+    @State private var showHint = true
+    var body: some View {
+        Rectangle()
+            .fill(.clear)
+            .contentShape(Rectangle())
+            .ignoresSafeArea()
+            .onLongPressGesture(minimumDuration: 1, perform: unlock)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(tr("터치 잠금 해제"))
+            .accessibilityHint(tr("길게 눌러 잠금 해제"))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { unlock() }
+            .accessibilityIdentifier("chart.touch.unlock")
+            .overlay(alignment: .top) {
+                if showHint {
+                    Text(tr("길게 눌러 잠금 해제"))
+                        .font(.caption2)
+                        .padding(6)
+                        .background(.ultraThinMaterial, in: Capsule())
+                        .padding()
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+            }
+            .task {
+                try? await Task.sleep(for: .seconds(2.5))
+                if !Task.isCancelled { showHint = false }
+            }
     }
 }

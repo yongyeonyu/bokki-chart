@@ -32,8 +32,11 @@ struct PhotoLookLUTView: View {
                     Section(tr("창작 룩 미리보기")) {
                         Text(chart.title)
                         preview(candidate)
-                        Text(tr("사진 팔레트에서 추정한 전역 색 변환입니다."))
+                        Text(chart.storedCube.map { $0.paired ? CubeMode.pair.title : tr("가져온 LUT") } ?? tr("사진 팔레트에서 추정한 전역 색 변환입니다."))
                             .font(.footnote)
+                    }
+                    if purchase.unlocked {
+                        Section(tr("전후 비교")) { PhotoComparisonView(chart: chart) }
                     }
                     Section(tr("입력 프로필")) {
                         Picker(tr("입력 프로필"), selection: $input) {
@@ -46,11 +49,11 @@ struct PhotoLookLUTView: View {
                             Toggle(tr("기종별 DJI 원본이며 아직 로그 변환하지 않은 영상입니다."), isOn: $confirmed)
                                 .disabled(source == nil)
                         } else {
-                            Toggle(tr("입력 영상은 이미 Rec.709로 준비되어 있습니다."), isOn: $confirmed)
+                            Toggle(input == .sRGB ? tr("입력 사진은 sRGB입니다.") : tr("입력 영상은 이미 Rec.709로 준비되어 있습니다."), isOn: $confirmed)
                         }
                     }
-                    Section("Rec.709 · BT.709 · 0–1 · .cube") {
-                        Text(input.camera == nil ? "Rec.709 → PHOTO LOOK" : "D-Log M → Rec.709 → PHOTO LOOK")
+                    Section(input == .sRGB ? "sRGB · 0–1 · .cube" : "Rec.709 · BT.709 · 0–1 · .cube") {
+                        Text(input == .sRGB ? "sRGB → PHOTO LOOK" : input.camera == nil ? "Rec.709 → PHOTO LOOK" : "D-Log M → Rec.709 → PHOTO LOOK")
                         Text(tr("편집기에서 로그 변환 및 룩이 중복 적용되지 않도록 확인하세요."))
                             .font(.footnote)
                         if purchase.unlocked {
@@ -77,6 +80,9 @@ struct PhotoLookLUTView: View {
             }
             .navigationTitle("PHOTO LOOK · LUT")
             .toolbar { Button(tr("닫기")) { dismiss() } }
+            .onAppear {
+                if chart.storedCube?.profile == .sRGB { input = .sRGB }
+            }
             .onChange(of: input) { source = nil; confirmed = false }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { result in
                 do {

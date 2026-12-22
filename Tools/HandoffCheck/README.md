@@ -1,5 +1,7 @@
 # Chart에서 Filter·Editor·Encoder로 전달되는 정보 검사
 
+[빌드 34 재현](../Release/README.md) · 구형 SDK와 고정 경로를 사용하는 검사는 해당 버전의 호환성 확인용이다. 현재 배포판 검증에는 SDK 1.0.0을 사용한다.
+
 [페이즈 진행 상태·모델 배정·실행 규칙](../../docs/chart-phases.md)
 
 macOS 26 이상 Apple Silicon 개발용 검사다. 개인 사진이나 연결된 카메라는 사용하지 않는다. Chart iOS 앱은 이 도구 없이도 생성된 색상표와 미리보기만으로 빌드할 수 있다.

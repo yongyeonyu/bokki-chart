@@ -97,3 +97,57 @@ extension PhotoLookP2Tests {
         }
     }
 }
+
+extension PhotoLookP2Tests {
+    func testAreaChangesBothStandardChartsAndSavedLook() throws {
+        let warm: [UInt8] = [135, 68, 30, 255]
+        let cool: [UInt8] = [120, 195, 250, 255]
+        func make(_ count: Int, _ format: PhotoLookFormat) throws -> PatchChart {
+            let pixels = (Array(repeating: warm, count: count) + Array(repeating: cool, count: 32-count)).flatMap { $0 }
+            let palette = try XCTUnwrap(PhotoChartExtractor.chart(rgba: pixels, title: "test"))
+            XCTAssertEqual(palette.patches.count, 2)
+            return PhotoLookChart.make(palette: palette, format: format, areaSamples: PhotoChartExtractor.areaSamples(pixels))
+        }
+        for format in PhotoLookFormat.creationFormats {
+            let a = try make(30, format)
+            let b = try make(2, format)
+            XCTAssertEqual(PhotoLookChart.before(a).patches.map { $0.spec.encoded(in: .rec709) }, PhotoLookChart.before(b).patches.map { $0.spec.encoded(in: .rec709) })
+            XCTAssertNotEqual(a.patches.map { $0.spec.encoded(in: .rec709) }, b.patches.map { $0.spec.encoded(in: .rec709) })
+            let copy = try JSONDecoder().decode(PatchChart.self, from: JSONEncoder().encode(a))
+            let lut = try XCTUnwrap(PhotoLookLUT(chart: copy))
+            let other = try XCTUnwrap(PhotoLookLUT(chart: b))
+            let gray = Vec3(repeating: 0.5)
+            XCTAssertGreaterThan(other.look(gray).z - lut.look(gray).z, 0.2)
+            let cube = try PhotoLookCube.parse(lut.export(input: .rec709, source: nil, confirmed: true, unlocked: true))
+            for (patch, rgb) in zip(copy.patches, PhotoLookChart.referenceColors(format)) {
+                let diff = patch.spec.encoded(in: .rec709) - cube.sample(rgb)
+                XCTAssertLessThan(max(abs(diff.x), abs(diff.y), abs(diff.z)), 0.015)
+            }
+        }
+    }
+}
+
+extension PhotoLookP2Tests {
+    func testEqualMeanAndLumaStillChangeHue() throws {
+        let gray = Vec3(repeating: 0.5)
+        func pair(_ r: Double, _ b: Double) -> [Vec3] {
+            let c = Vec3(r, -(0.2126*r + 0.0722*b) / 0.7152, b)
+            return Array(repeating: [gray + c, gray - c], count: 16).flatMap { $0 }
+        }
+        let a = pair(0.18, 0.32), b = pair(-0.18, 0.32)
+        let source = try palette()
+        let blue = pair(0, 0.28)[0]
+        for format in PhotoLookFormat.creationFormats {
+            func render(_ samples: [Vec3], _ amount: Double) throws -> PhotoLookLUT {
+                let chart = PhotoLookChart.make(palette: source, format: format, areaSamples: samples, amount: amount)
+                let saved = try JSONDecoder().decode(PatchChart.self, from: JSONEncoder().encode(chart))
+                return try XCTUnwrap(PhotoLookLUT(chart: saved))
+            }
+            let first = try render(a, 1), second = try render(b, 1)
+            XCTAssertEqual(first.look(gray).x, second.look(gray).x, accuracy: 0.00001)
+            XCTAssertGreaterThan(first.look(blue).x - second.look(blue).x, 0.06)
+            XCTAssertEqual(try render(a, 0).look(blue), blue)
+            XCTAssertEqual(try render(a, 0.5).look(blue).x, (first.look(blue).x + blue.x)/2, accuracy: 0.00001)
+        }
+    }
+}

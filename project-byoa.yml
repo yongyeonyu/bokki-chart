@@ -1,8 +1,11 @@
 include: [project.yml]
 packages:
   BOKKIBYOA:
-    url: https://github.com/yongyeonyu/bokki-byoa-swift
-    revision: 4229d659292ce392049a3f49a42573ce78a47891
+    url: https://github.com/yongyeonyu/bokki-byoa-swift.git
+    exactVersion: 1.0.0
+settings:
+  base:
+    SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) CHART_RECONNECT CHART_SESSION_DEADLINE"
 targets:
   BOKKIColor:
     dependencies:

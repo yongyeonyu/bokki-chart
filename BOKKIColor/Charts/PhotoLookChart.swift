@@ -14,12 +14,14 @@ enum PhotoLookFormat: String, Codable, CaseIterable, Identifiable {
 }
 
 enum PhotoLookChart {
-    static func make(palette: PatchChart, format: PhotoLookFormat) -> PatchChart {
+    static func make(palette: PatchChart, format: PhotoLookFormat, areaSamples: [Vec3]? = nil, amount: Double = 1) -> PatchChart {
         var extracted = palette
         extracted.photoLookFormat = .legacy
-        extracted.photoSamples = nil
+        extracted.photoSamples = areaSamples
+        extracted.photoLookVersion = areaSamples == nil ? nil : 3
+        extracted.photoLookAmount = areaSamples == nil ? nil : amount
         guard format != .legacy, let look = PhotoLookLUT(chart: extracted) else { return palette }
-        let samples = palette.patches.map { $0.spec.encoded(in: .rec709) }
+        let samples = areaSamples ?? palette.patches.map { $0.spec.encoded(in: .rec709) }
         let patches = referenceColors(format).enumerated().map { index, color in
             Patch(name: String(index + 1), spec: .encoded(look.look(color), space: .rec709))
         }
@@ -27,7 +29,17 @@ enum PhotoLookChart {
                           subtitle: format.title + " · PHOTO LOOK",
                           rows: format == .one ? 1 : 4, columns: format == .one ? 37 : 6,
                           patches: patches, source: "photoPaletteSuggestion",
-                          photoLookFormat: format, photoSamples: samples)
+                          photoLookFormat: format, photoSamples: samples, photoLookVersion: extracted.photoLookVersion,
+                          photoLookAmount: extracted.photoLookAmount)
+    }
+
+    static func before(_ chart: PatchChart) -> PatchChart {
+        guard let format = chart.photoLookFormat, format != .legacy else { return chart }
+        var reference = chart
+        reference.patches = referenceColors(format).enumerated().map {
+            Patch(name: String($0.offset + 1), spec: .encoded($0.element, space: .rec709))
+        }
+        return reference
     }
 
     static func referenceColors(_ format: PhotoLookFormat) -> [Vec3] {
@@ -59,7 +71,7 @@ enum PhotoLookChart {
             guard chart.patches.indices.contains(index) else { fill(.zero); return }
             // The renderer walks from outside in, the reference is in reading order.
             var slot = index
-            if chart.photoSamples != nil && chart.photoLookFormat == .one {
+            if (chart.photoSamples != nil || chart.storedCube != nil) && chart.photoLookFormat == .one {
                 if index >= 32 { slot = 68 - index }
                 else {
                     let quadrant = index / 8

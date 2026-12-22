@@ -165,6 +165,8 @@ struct ChartPurchaseControls: View {
         Section("BOKKI Chart PRO") {
             ChartFeatureRow(icon: "photo.badge.plus", name: tr("사진으로 만들기"), detail: tr("사진의 색을 ONE CHART 또는 클래식 24로 저장"))
             ChartFeatureRow(icon: "photo.on.rectangle", name: tr("고화질 PNG"), detail: tr("긴 변 4,096px · 확대와 고해상도 작업"))
+            ChartFeatureRow(icon: "rectangle.on.rectangle", name: CubeMode.pair.title, detail: tr("같은 사진의 보정 전후를 비교해 색 변환 추정"))
+            ChartFeatureRow(icon: "cube.transparent", name: CubeMode.file.title, detail: tr("기존 .cube를 ONE CHART 또는 Classic 24로 보기"))
             ChartFeatureRow(icon: "printer", name: tr("인쇄용 PDF"), detail: tr("A4·A3 · 용지 방향과 여백 조절"))
             ChartFeatureRow(icon: "cube", name: tr("LUT 및 색상 수치"), detail: tr("사진 룩은 .cube, 지원 차트의 색상 값은 JSON으로 저장"))
         }

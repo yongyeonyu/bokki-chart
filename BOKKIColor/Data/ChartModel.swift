@@ -33,6 +33,9 @@ struct PatchChart: Identifiable, Hashable, Codable {
     var photoLookFormat: PhotoLookFormat? = nil
     // Original Rec.709 samples keep the LUT independent of the display layout.
     var photoSamples: [Vec3]? = nil
+    var photoLookVersion: Int? = nil
+    var photoLookAmount: Double? = nil
+    var storedCube: StoredPhotoCube? = nil
 
     var isPhotoLook: Bool {
         photoLookFormat != nil ||

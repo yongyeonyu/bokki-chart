@@ -1,5 +1,9 @@
 # BOKKI Chart
 
+[1.1.1 (34) 공개판](https://apps.apple.com/kr/app/id6829418750) · [출시 구성 복원](Tools/Release/README.md) · [BYOA](docs/byoa.md)
+
+개발을 재개할 때는 아래 작업 목록부터 읽는다. DESIGN.md와 docs의 HTML은 시안이며 현재 화면은 앱 소스를 기준으로 한다.
+
 [페이즈 진행 상태·모델 배정·실행 규칙](docs/chart-phases.md)
 
 [개발 범위와 차트 생성 및 출력 가격 정책](docs/chart-development.md)
@@ -29,13 +33,13 @@ For D-Log M, use the camera's own D-Log M to Rec.709 file. For Pocket 3, keep DJ
 
 Use the bookmark to save the exact camera, profile, city and strength. Tap a saved setup to restore it. Tap its filled bookmark to remove it. “Compare on my photo” opens the system picker. Move the divider to compare a regular photo with the selected city grade. The preview uses a temporary thumbnail up to 960 pixels. It never edits the photo or saves a copy in the recipe. This is a creative preview, with no DJI input conversion, lens correction, spatial effects or skin protection.
 
-The bundled palette is a Display P3 sampling of the standard 24 patches at each strength, without spatial finishes, scene or face corrections. Regenerate from the repository root with `swift run --package-path Tools/LookPalette --scratch-path /private/tmp/BokkiChartPaletteBuild LookPalette` on macOS 26+ with sibling BOKKI Cam and BOKKI Filter checkouts. Ship LookPalette.json, LookPreview.plist, LookSensors.json and LookSensorPreview.plist together. The latter pair adds optional CAM sensor previews for five cities. Check the four resources together with `python3 -B Tools/HandoffCheck/check_sensor_preview.py`. Run LookChartTests and LookWorkflowTests after regenerating them.
+The bundled palette is a Display P3 sampling of the standard 24 patches at each strength, without spatial finishes, scene or face corrections. Regenerate from the repository root with `swift run --package-path Tools/LookPalette --scratch-path "$W/BokkiChartPaletteBuild" -j 1 LookPalette` on macOS 26+ with sibling BOKKI Cam and BOKKI Filter checkouts. Ship LookPalette.json, LookPreview.plist, LookSensors.json and LookSensorPreview.plist together. The latter pair adds optional CAM sensor previews for five cities. Check the four resources together with `python3 -B Tools/HandoffCheck/check_sensor_preview.py`. Run LookChartTests and LookWorkflowTests after regenerating them.
 
 The [five-app handoff check](Tools/HandoffCheck/README.md) uses synthetic MOV files and the local macOS build products to verify the QR reader, saved city aliases, LUT filenames, Editor handoff and Encoder copy. It is independent of the standalone iOS app build.
 
 ## Build
 
-For the submitted configuration, follow [release setup](Tools/Release/README.md). The public rc.7 configuration lacks the newer session APIs.
+For the submitted configuration, follow [release setup](Tools/Release/README.md). Use project-byoa.yml with SDK 1.0.0 for the integrated app.
 
 The Xcode project is generated from `project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
@@ -54,7 +58,7 @@ Requires Xcode 16+ and iOS 17+. The `.xcodeproj` is not committed; regenerate it
 | `BOKKIColor/App` | App entry, `HomeView`, `ChartDesign.swift` (4 pt spacing, hairline cards, neutral ink accent tokens), `Localization.swift` (`tr()`) |
 | `BOKKIColor/Color` | Lab / XYZ / Bradford math, output spaces (Display P3, sRGB), per-patch value formatting, `ColorEdit.swift` (LCh, HSV, ΔE2000) |
 | `BOKKIColor/Data` | Chart models, catalog, generated charts (grays, CCT, hue wheel, skin ITA, ...), custom chart store |
-| `BOKKIColor/Charts` | Chart screen, patch grid, patterns, slate, per-patch detail, `PatchColorEditor` (color editor), and local photo-to-chart palette import |
+| `BOKKIColor/Charts` | Chart screen, patch grid, patterns, slate, per-patch detail, `PatchColorEditor` (color editor), photo looks, paired LUT estimation and .cube import |
 | `BOKKIColor/Display` | Pre-shoot display check, brightness lock, shoot-mode shortcuts |
 | `BOKKIColor/Calibration` | BOKKI CAM link (`_bokki-calib`, QR token pairing, CALIBV2 results), `CalibrationCatalog` (CALIB1102 chart catalog and custom grids), full-screen target, and `ReferenceChartScreen` (standalone BOKKI Filter reference chart) |
 | `BOKKIColor/Resources` | Chart datasets (JSON) and Shortcuts (`BOKKI Shoot Mode.bokkishortcut`, `BOKKI Shoot End.bokkishortcut`) |
@@ -93,11 +97,11 @@ CALIB1102 (`docs/calibration/CALIB1102-chart-catalog.md`, also in the BOKKI CAM 
 - `clipped` on patches that are outside Display P3.
 - Result screen: shows the per-LUT verify error when the CAM sends `result.verifyLUTs` (`CalibrationResult.LUTVerify`). BOKKI CAM `main` sends it (CALIBVERIFY1102): each verify target is shown once and shot once per chosen LUT, with one `captured` per shot for the same `seq`.
 
-Known gaps: the pairing token is advertised in discovery info and checked on the invitation only when the CAM sends one in the invitation context; a rejoin is recognised by an equal display name. Both need a BOKKI CAM change to tighten.
+See [pairing follow-up](docs/chart-phases.md).
 
 ## Release
 
-- Bundle `com.bokki.checker`. [심사와 재개 절차](docs/release-check.md) · [남은 작업](docs/chart-phases.md)
+- Bundle `com.bokki.checker`. [심사와 재개 절차](Tools/Release/README.md) · [남은 작업](docs/chart-phases.md)
 - For local IPA preparation, use `xcodebuild -exportArchive` with a local, untracked `ExportOptions.plist`. Set `method = app-store-connect`, `destination = export`, and `manageAppVersionAndBuildNumber = false`. Check the exported version and signature before separately authorizing an upload.
 - The site lives in the `bokkiyaw` Cloudflare Pages project: `bokkiyaw.com/products/chart/`, `/support/chart/`, `/privacy/chart/` (old `/checker/` URLs redirect). Support mail: support@bokkiyaw.com.
 - App Privacy answers are set in the App Store Connect web UI only.
@@ -105,8 +109,8 @@ Known gaps: the pairing token is advertised in discovery info and checked on the
 ## Tests
 
 ```bash
-xcodebuild -project BOKKIColor.xcodeproj -scheme BOKKIColor \
-  -destination 'platform=iOS Simulator,name=iPhone 16' test
+# Use the locked external workspace from Tools/Release/README.md.
+xcodebuild -project BOKKIColor.xcodeproj -scheme BOKKIColor -jobs 1 -derivedDataPath "${W:?}/DD" -destination "platform=iOS Simulator,id=${SIM_UDID:?}" test
 ```
 
 ## Data sources

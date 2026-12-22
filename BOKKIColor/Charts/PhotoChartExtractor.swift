@@ -26,7 +26,26 @@ enum PhotoChartExtractor {
         var canSplit: Bool { bins.count > 1 }
     }
 
+    struct Analysis {
+        let palette: PatchChart
+        let samples: [Vec3]
+        let thumbnail: CGImage
+    }
+
     static func chart(from data: Data, title: String, maxColors: Int = 24) -> PatchChart? {
+        analyze(from: data, title: title, maxColors: maxColors)?.palette
+    }
+
+    static func thumbnail(_ data: Data) -> CGImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: 640
+        ] as CFDictionary)
+    }
+
+    static func analyze(from data: Data, title: String, maxColors: Int = 32) -> Analysis? {
         guard maxColors > 0, let source = CGImageSourceCreateWithData(data as CFData, nil),
               let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
                 kCGImageSourceCreateThumbnailFromImageAlways: true,
@@ -48,7 +67,45 @@ enum PhotoChartExtractor {
             return true
         }
         guard drawn else { return nil }
-        return chart(rgba: pixels, title: title, maxColors: maxColors)
+        guard let palette = chart(rgba: pixels, title: title, maxColors: maxColors) else { return nil }
+        return Analysis(palette: palette, samples: areaSamples(pixels), thumbnail: image)
+    }
+
+    // Equal-population color bins retain the proportion of each color in the image.
+    static func areaSamples(_ pixels: [UInt8]) -> [Vec3] {
+        let count = pixels.count / 4
+        guard count > 0 else { return [] }
+        // Group similar colors before averaging so rotating a photo cannot change its look.
+        var histogram = [Int: Int]()
+        for i in stride(from: 0, to: count * 4, by: 4) {
+            let key = Int(pixels[i]) << 16 | Int(pixels[i+1]) << 8 | Int(pixels[i+2])
+            histogram[key, default: 0] += 1
+        }
+        // Interleave RGB bits so that samples with the same red value but
+        // unrelated greens and blues are less likely to collapse into gray.
+        let spread = (0..<256).map { value -> Int in
+            var result = 0
+            for bit in 0..<8 { result |= ((value >> bit) & 1) << (3 * bit) }
+            return result
+        }
+        let ordered = histogram.keys.map { key -> (code: Int, key: Int) in
+            let red = spread[key >> 16] << 2
+            let green = spread[(key >> 8) & 255] << 1
+            return (red | green | spread[key & 255], key)
+        }.sorted { $0.code < $1.code }
+        let sorted = ordered.flatMap { repeatElement($0.key, count: histogram[$0.key]!) }
+        let n = min(32, count)
+        return (0..<n).map { i in
+            let start = i * count / n
+            let end = (i + 1) * count / n
+            var sum = Vec3.zero
+            for j in start..<end {
+                let key = sorted[j]
+                sum += Vec3(Double(key >> 16), Double((key >> 8) & 255), Double(key & 255))
+            }
+            let rgb = sum / (255.0 * Double(end - start))
+            return Patch(name: "", spec: .encoded(rgb, space: .sRGB)).spec.encoded(in: .rec709)
+        }
     }
 
     /// Accepts 8-bit sRGB RGBA samples; separate from image decoding for deterministic testing.

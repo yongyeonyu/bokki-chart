@@ -171,6 +171,11 @@ struct ChartSendView: View {
                             }
                         }
                         Text(tr("실제 크기 100%로 인쇄하세요."))
+                    } else if exportFormat == .values, pendingShare.contains(where: {
+                        if case let .patches(chart) = $0.kind { return chart.storedCube != nil }
+                        return false
+                    }) {
+                        Text(tr("이 JSON에는 차트 색상과 전체 LUT가 포함됩니다."))
                     } else if exportFormat != .values {
                         ForEach(pendingShare) { item in
                             let dimensions = ChartExport.size(item, longSide: exportFormat == .basic ? 1280 : 4096)

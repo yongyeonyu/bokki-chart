@@ -8,7 +8,7 @@ P5 현재 구현에서 CAM·Filter 대상 PNG 공유는 로컬 공유 시트 실
 
 ONE-OC06-INTERVIEW-03 · bokki.chart/1.0 · Chart 제품 측 논리 규격 확정. SDK 공통 전송 규격, 기존 QR·URL, 운영 서버는 변경하지 않았다.
 
-[보내기·CAM·AI 연결 화면](chart-send-ui.html) · [전체 로드맵](chart-development.md) · [기존 SDK 연결](byoa.md)
+[보내기·CAM·AI 연결 화면](chart-send-ui.html) · [개발 기준](chart-development.md) · [기존 SDK 연결](byoa.md)
 
 ## 사용자가 보내기
 
@@ -84,4 +84,4 @@ ONE-OC06-INTERVIEW-03 · bokki.chart/1.0 · Chart 제품 측 논리 규격 확�
 ]
 ```
 
-검수 순서는 합성 입력 → 승인 한 번 → 두 파일 수신·재독출 → 중복 호출 무변경 → 권한 회수 후 다운로드 거부다. 거절·취소·미구매·만료·오프라인·부분 실패도 별도로 확인한다. rc.7에서 create_qr 승인 후 원 요청자에게 PNG를 전달하는 코드와 복구 경로를 추가했다. [실행 및 검증 경계](byoa.md)를 따른다. 복합 요청과 기타 형식은 향후 구현 범위다. 남은 연동은 [작업 목록](chart-phases.md)에서 관리한다.
+검수 순서는 합성 입력 → 승인 한 번 → 두 파일 수신·재독출 → 중복 호출 무변경 → 권한 회수 후 다운로드 거부다. 거절·취소·미구매·만료·오프라인·부분 실패도 별도로 확인한다. 공개 SDK 1.0.0에서 create_qr 승인 후 원 요청자에게 PNG를 전달하고 실패 시 같은 작업을 복구한다. [실행 및 검증 경계](byoa.md)를 따른다. 복합 요청과 기타 형식은 향후 구현 범위다. 남은 연동은 [작업 목록](chart-phases.md)에서 관리한다.
